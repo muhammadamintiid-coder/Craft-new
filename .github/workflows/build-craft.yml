@@ -34,30 +34,43 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Add Maven mirrors for dependency resolution
+      - name: Patch Kotlin syntax errors
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("craft-project/settings.gradle.kts")
+          import re
+          p = Path("craft-project/app/src/main/java/com/muhammadamin/craft/viewmodel/CraftViewModel.kt")
           s = p.read_text()
-          s = s.replace(
-              "repositories {\n        google()",
-              "repositories {\n        maven { url = uri(\"https://maven.aliyun.com/repository/gradle-plugin\") }\n        maven { url = uri(\"https://maven.aliyun.com/repository/google\") }\n        maven { url = uri(\"https://maven.aliyun.com/repository/public\") }\n        google()",
-              1
-          )
-          marker = "repositories {\n        google()"
-          s = s.replace(
-              marker,
-              "repositories {\n        maven { url = uri(\"https://maven.aliyun.com/repository/google\") }\n        maven { url = uri(\"https://maven.aliyun.com/repository/public\") }\n        google()",
-              1
-          )
+          old = r'Regex("[\t,;\s]+")'
+          if old in s:
+              s = s.replace(old, r'Regex("[\\t,;\\s]+")', 1)
+          else:
+              s = re.sub(r'Regex\("\[[^"]*\]\+"\)', r'Regex("[\\\\t,;\\\\s]+")', s, count=1)
+          body = '''        val body = Uri.encode(
+                    """
+                    Halo Muhammad Amin,
+
+                    Saya ingin melaporkan kendala / masukan pada aplikasi CRAFT v1.0.0:
+
+                    Deskripsi Kendala:
+                    (Tuliskan detail kendala di sini)
+
+                    --- Info Pengguna ---
+                    Nama: ${profile?.fullName ?: "-"}
+                    Institusi: ${profile?.institution ?: "-"}
+                    NIM: ${profile?.nim ?: "-"}
+                    """.trimIndent()
+                )'''
+          s, n = re.subn(r'        val body = Uri\.encode\(.*?\n        \)', body, s, count=1, flags=re.S)
+          if n != 1:
+              raise SystemExit("Gagal menemukan blok teks email untuk diperbaiki")
           p.write_text(s)
-          print(s)
+          print("Kotlin source patched")
           PY
 
       - name: Build debug APK
         working-directory: craft-project
-        run: gradle assembleDebug --no-daemon --refresh-dependencies
+        run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
