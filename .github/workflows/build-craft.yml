@@ -3,9 +3,6 @@ name: Build CRAFT APK
 on:
   push:
     branches: [main]
-    paths:
-      - 'CRAFT-Android-GitHub.zip'
-      - '.github/workflows/build-craft.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,7 +32,8 @@ jobs:
       - name: Configure Android SDK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > craft-project/local.properties
-          test -d "$ANDROID_HOME/platforms"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
