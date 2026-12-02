@@ -68,6 +68,35 @@ jobs:
           print("Kotlin source patched")
           PY
 
+
+      - name: Fix remaining Kotlin compile errors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base = Path("craft-project/app/src/main/java/com/muhammadamin/craft")
+          
+          # Kotlin strings must escape the backslash in the displayed matrix header.
+          for rel in ["pdf/PdfReportGenerator.kt", "ui/screens/DataAndLayoutScreens.kt"]:
+              p = base / rel
+              s = p.read_text()
+              s2 = s.replace(r'"Dari\Ke"', r'"Dari\\Ke"')
+              if s2 == s:
+                  print(f"No Dari\\Ke literal changed in {rel}; checking source")
+              p.write_text(s2)
+          
+          # PairEvaluation is declared in the model package and used by the PDF report.
+          p = base / "pdf/PdfReportGenerator.kt"
+          s = p.read_text()
+          if "import com.muhammadamin.craft.model.PairEvaluation" not in s:
+              s = s.replace(
+                  "import com.muhammadamin.craft.model.IterationSnapshot",
+                  "import com.muhammadamin.craft.model.IterationSnapshot\nimport com.muhammadamin.craft.model.PairEvaluation",
+                  1
+              )
+          p.write_text(s)
+          print("Remaining Kotlin compile fixes applied")
+          PY
+
       - name: Build debug APK
         working-directory: craft-project
         run: gradle assembleDebug --no-daemon
