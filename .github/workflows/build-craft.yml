@@ -72,7 +72,7 @@ jobs:
           ]
           fixed_function = "\n".join(fixed_lines) + "\n"
           vm_text = vm_text[:start] + fixed_function + vm_text[end:]
-          vm_text = vm_text.replace(r'Regex("[\\t,;\\s]+")', r'Regex("[\\\\t,;\\\\s]+")')
+          vm_text = vm_text.replace(r'Regex("[\t,;\s]+")', r'Regex("[\\t,;\\s]+")')
           vm.write_text(vm_text, encoding="utf-8")
 
           for relative in [
