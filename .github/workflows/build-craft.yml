@@ -34,8 +34,8 @@ jobs:
 
           pdf = Path("craft-project/app/src/main/java/com/muhammadamin/craft/pdf/PdfReportGenerator.kt")
           pdf_text = pdf.read_text(encoding="utf-8")
-          import_line = "import com.muhammadamin.craft.model.ReportType\\n"
-          pair_import = "import com.muhammadamin.craft.model.PairEvaluation\\n"
+          import_line = "import com.muhammadamin.craft.model.ReportType\n"
+          pair_import = "import com.muhammadamin.craft.model.PairEvaluation\n"
           if pair_import not in pdf_text:
               if import_line not in pdf_text:
                   raise SystemExit("Import anchor ReportType tidak ditemukan di PdfReportGenerator.kt")
@@ -50,24 +50,27 @@ jobs:
           end = vm_text.find(intent_marker, start)
           if start < 0 or end < 0:
               raise SystemExit("Bagian launchBugReportEmail tidak ditemukan / format berubah")
-          fixed_function = """    fun launchBugReportEmail(context: Context) {
-                  val profile = _uiState.value.userProfile
-                  val subject = Uri.encode("[CRAFT Android Bug Report] v1.0.0")
-                  val bodyText = """
-          Halo Muhammad Amin,
 
-          Saya ingin melaporkan kendala / masukan pada aplikasi CRAFT v1.0.0:
-
-          Deskripsi Kendala:
-          (Tuliskan detail kendala di sini)
-
-          --- Info Pengguna ---
-          Nama: ${profile?.fullName ?: "-"}
-          Institusi: ${profile?.institution ?: "-"}
-          NIM: ${profile?.nim ?: "-"}
-          """.trimIndent()
-                  val body = Uri.encode(bodyText)
-          """
+          fixed_lines = [
+              "    fun launchBugReportEmail(context: Context) {",
+              "        val profile = _uiState.value.userProfile",
+              '        val subject = Uri.encode("[CRAFT Android Bug Report] v1.0.0")',
+              '        val bodyText = """',
+              "Halo Muhammad Amin,",
+              "",
+              "Saya ingin melaporkan kendala / masukan pada aplikasi CRAFT v1.0.0:",
+              "",
+              "Deskripsi Kendala:",
+              "(Tuliskan detail kendala di sini)",
+              "",
+              "--- Info Pengguna ---",
+              'Nama: ${profile?.fullName ?: "-"}',
+              'Institusi: ${profile?.institution ?: "-"}',
+              'NIM: ${profile?.nim ?: "-"}',
+              '        """.trimIndent()',
+              "        val body = Uri.encode(bodyText)",
+          ]
+          fixed_function = "\n".join(fixed_lines) + "\n"
           vm_text = vm_text[:start] + fixed_function + vm_text[end:]
           vm.write_text(vm_text, encoding="utf-8")
           PY
