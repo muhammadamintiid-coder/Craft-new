@@ -16,9 +16,9 @@ jobs:
 
       - name: Extract CRAFT project
         run: |
-          test -f CRAFT-Android-GitHub-fixed-v2.zip
+          test -f CRAFT-Android-GitHub-fixed-v3.zip
           mkdir -p craft-project
-          unzip -q CRAFT-Android-GitHub-fixed-v2.zip -d craft-project
+          unzip -q CRAFT-Android-GitHub-fixed-v3.zip -d craft-project
           test -f craft-project/settings.gradle.kts
           test -f craft-project/app/build.gradle.kts
 
