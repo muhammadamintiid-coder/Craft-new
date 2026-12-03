@@ -72,7 +72,17 @@ jobs:
           ]
           fixed_function = "\n".join(fixed_lines) + "\n"
           vm_text = vm_text[:start] + fixed_function + vm_text[end:]
+          vm_text = vm_text.replace(r'Regex("[\\t,;\\s]+")', r'Regex("[\\\\t,;\\\\s]+")')
           vm.write_text(vm_text, encoding="utf-8")
+
+          for relative in [
+              "craft-project/app/src/main/java/com/muhammadamin/craft/pdf/PdfReportGenerator.kt",
+              "craft-project/app/src/main/java/com/muhammadamin/craft/ui/screens/DataAndLayoutScreens.kt",
+          ]:
+              source = Path(relative)
+              source_text = source.read_text(encoding="utf-8")
+              source_text = source_text.replace(r"Dari\Ke", "Dari/Ke")
+              source.write_text(source_text, encoding="utf-8")
           PY
           echo "Project source: $PROJECT_DIR"
           find craft-project -maxdepth 4 -type f | sort | head -100
