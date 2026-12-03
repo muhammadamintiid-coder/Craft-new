@@ -27,6 +27,14 @@ jobs:
           PROJECT_DIR="$(dirname "$SETTINGS")"
           test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "app/build.gradle.kts tidak ditemukan"; exit 1; }
           cp -a "$PROJECT_DIR"/. craft-project/
+          # Fix an invalid Kotlin escape sequence in the source archive.
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("craft-project/app/src/main/java/com/muhammadamin/craft/ui/screens/DataScreen.kt")
+          code = source.read_text(encoding="utf-8")
+          code = code.replace(r'Text("From\To"', 'Text("From/To"')
+          source.write_text(code, encoding="utf-8")
+          PY
           echo "Project source: $PROJECT_DIR"
           find craft-project -maxdepth 3 -type f | sort | head -80
 
