@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="CRAFT-Android-V1.zip"
+          ARCHIVE="CRAFT-Android-GitHub-fixeds.zip"
           test -f "$ARCHIVE" || { echo "$ARCHIVE tidak ditemukan di root repository"; exit 1; }
           mkdir -p craft-unpack craft-project
           unzip -q "$ARCHIVE" -d craft-unpack
