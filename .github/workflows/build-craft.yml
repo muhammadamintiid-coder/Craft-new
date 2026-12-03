@@ -14,11 +14,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract CRAFT project
+      - name: Extract uploaded CRAFT project
         run: |
-          test -f CRAFT-Android-GitHub-fixed-v3.zip
-          mkdir -p craft-project
-          unzip -q CRAFT-Android-GitHub-fixed-v3.zip -d craft-project
+          set -euo pipefail
+          ZIP=""
+          for candidate in CRAFT-Android-Advanced-v1.zip CRAFT-Android-GitHub-fixed-v3.zip CRAFT-Android-GitHub-fixed-v2.zip CRAFT-Android-GitHub.zip; do
+            if [ -f "$candidate" ]; then ZIP="$candidate"; break; fi
+          done
+          if [ -z "$ZIP" ]; then
+            echo "Tidak menemukan ZIP project CRAFT di root repository."
+            ls -la
+            exit 1
+          fi
+          echo "Menggunakan arsip: $ZIP"
+          mkdir -p craft-unpack
+          unzip -q "$ZIP" -d craft-unpack
+          SETTINGS="$(find craft-unpack -name settings.gradle.kts -type f -print -quit)"
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle.kts tidak ditemukan di dalam arsip."
+            find craft-unpack -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$SETTINGS")"
+          if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "app/build.gradle.kts tidak ditemukan di folder project: $PROJECT_DIR"
+            find "$PROJECT_DIR" -maxdepth 3 -type f | head -100
+            exit 1
+          fi
+          cp -a "$PROJECT_DIR"/. craft-project/
           test -f craft-project/settings.gradle.kts
           test -f craft-project/app/build.gradle.kts
 
@@ -34,69 +57,6 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Patch Kotlin syntax errors
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("craft-project/app/src/main/java/com/muhammadamin/craft/viewmodel/CraftViewModel.kt")
-          s = p.read_text()
-          old = r'Regex("[\t,;\s]+")'
-          if old in s:
-              s = s.replace(old, r'Regex("[\\t,;\\s]+")', 1)
-          else:
-              s = re.sub(r'Regex\("\[[^"]*\]\+"\)', r'Regex("[\\\\t,;\\\\s]+")', s, count=1)
-          body = '''        val body = Uri.encode(
-                    """
-                    Halo Muhammad Amin,
-
-                    Saya ingin melaporkan kendala / masukan pada aplikasi CRAFT v1.0.0:
-
-                    Deskripsi Kendala:
-                    (Tuliskan detail kendala di sini)
-
-                    --- Info Pengguna ---
-                    Nama: ${profile?.fullName ?: "-"}
-                    Institusi: ${profile?.institution ?: "-"}
-                    NIM: ${profile?.nim ?: "-"}
-                    """.trimIndent()
-                )'''
-          s, n = re.subn(r'        val body = Uri\.encode\(.*?\n        \)', body, s, count=1, flags=re.S)
-          if n != 1:
-              raise SystemExit("Gagal menemukan blok teks email untuk diperbaiki")
-          p.write_text(s)
-          print("Kotlin source patched")
-          PY
-
-
-      - name: Fix remaining Kotlin compile errors
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base = Path("craft-project/app/src/main/java/com/muhammadamin/craft")
-          
-          # Kotlin strings must escape the backslash in the displayed matrix header.
-          for rel in ["pdf/PdfReportGenerator.kt", "ui/screens/DataAndLayoutScreens.kt"]:
-              p = base / rel
-              s = p.read_text()
-              s2 = s.replace(r'"Dari\Ke"', r'"Dari\\Ke"')
-              if s2 == s:
-                  print(f"No Dari\\Ke literal changed in {rel}; checking source")
-              p.write_text(s2)
-          
-          # PairEvaluation is declared in the model package and used by the PDF report.
-          p = base / "pdf/PdfReportGenerator.kt"
-          s = p.read_text()
-          if "import com.muhammadamin.craft.model.PairEvaluation" not in s:
-              s = s.replace(
-                  "import com.muhammadamin.craft.model.IterationSnapshot",
-                  "import com.muhammadamin.craft.model.IterationSnapshot\nimport com.muhammadamin.craft.model.PairEvaluation",
-                  1
-              )
-          p.write_text(s)
-          print("Remaining Kotlin compile fixes applied")
-          PY
-
       - name: Build debug APK
         working-directory: craft-project
         run: gradle assembleDebug --no-daemon
@@ -106,10 +66,3 @@ jobs:
           name: CRAFT-FacilityLayout-v1.0.0-debug
           path: craft-project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
-      - name: Inspect department data implementation
-        run: |
-          echo "=== SOURCE FILES ==="
-          find craft-project/app/src/main/java -type f | sort
-          echo "=== DEPARTMENT REFERENCES ==="
-          grep -RniE "department|departemen|Department" craft-project/app/src/main/java || true
