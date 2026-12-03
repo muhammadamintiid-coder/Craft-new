@@ -57,6 +57,22 @@ jobs:
         with:
           gradle-version: '8.7'
 
+
+      - name: Diagnose Kotlin source errors
+        if: always()
+        run: |
+          for spec in \
+            "engine/CraftEngine.kt:1:15" \
+            "ui/screens/DataAndLayoutScreens.kt:1:32" \
+            "viewmodel/CraftViewModel.kt:395:415" \
+            "viewmodel/CraftViewModel.kt:640:675" \
+            "pdf/PdfReportGenerator.kt:390:410" \
+            "pdf/PdfReportGenerator.kt:485:520"; do
+            file=${spec%%:*}; rest=${spec#*:}; start=${rest%%:*}; end=${rest##*:}
+            echo "===== $file:$start-$end ====="
+            sed -n "${start},${end}p" "craft-project/app/src/main/java/com/muhammadamin/craft/$file" || true
+          done
+
       - name: Build debug APK
         working-directory: craft-project
         run: gradle assembleDebug --no-daemon
