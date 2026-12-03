@@ -15,28 +15,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract the latest CRAFT-V1 source
+      - name: Extract latest Android project
         shell: bash
         run: |
           set -euo pipefail
-          test -f CRAFT-V1.zip || { echo "CRAFT-V1.zip tidak ditemukan di root repository"; exit 1; }
+          ARCHIVE="CRAFT-Android-V1.zip"
+          test -f "$ARCHIVE" || { echo "$ARCHIVE tidak ditemukan di root repository"; exit 1; }
           mkdir -p craft-unpack craft-project
-          unzip -q CRAFT-V1.zip -d craft-unpack
+          unzip -q "$ARCHIVE" -d craft-unpack
           SETTINGS="$(find craft-unpack -name settings.gradle.kts -type f -print -quit)"
-          test -n "$SETTINGS" || { echo "settings.gradle.kts tidak ditemukan"; exit 1; }
+          test -n "$SETTINGS" || { echo "settings.gradle.kts tidak ditemukan di dalam ZIP"; exit 1; }
           PROJECT_DIR="$(dirname "$SETTINGS")"
           test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "app/build.gradle.kts tidak ditemukan"; exit 1; }
           cp -a "$PROJECT_DIR"/. craft-project/
-          # Fix an invalid Kotlin escape sequence in the source archive.
-          python3 - <<'PY'
-          from pathlib import Path
-          source = Path("craft-project/app/src/main/java/com/muhammadamin/craft/ui/screens/DataScreen.kt")
-          code = source.read_text(encoding="utf-8")
-          code = code.replace(r'Text("From\To"', 'Text("From/To"')
-          source.write_text(code, encoding="utf-8")
-          PY
           echo "Project source: $PROJECT_DIR"
-          find craft-project -maxdepth 3 -type f | sort | head -80
+          find craft-project -maxdepth 4 -type f | sort | head -100
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -44,11 +37,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK tools
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        continue-on-error: true
 
-      - name: Install Android SDK 35
+      - name: Install Android SDK 34
         shell: bash
         run: |
           set -euo pipefail
@@ -56,13 +48,13 @@ jobs:
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
           test -n "$SDKMANAGER" || { echo "sdkmanager tidak ditemukan di $SDK_ROOT"; exit 1; }
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0"
           echo "sdk.dir=$SDK_ROOT" > craft-project/local.properties
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.7'
 
       - name: Build debug APK
         working-directory: craft-project
@@ -71,7 +63,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: CRAFT-V1-debug-APK
+          name: CRAFT-Android-V1-debug-APK
           path: craft-project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
