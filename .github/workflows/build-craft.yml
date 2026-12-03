@@ -106,3 +106,10 @@ jobs:
           name: CRAFT-FacilityLayout-v1.0.0-debug
           path: craft-project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Inspect department data implementation
+        run: |
+          echo "=== SOURCE FILES ==="
+          find craft-project/app/src/main/java -type f | sort
+          echo "=== DEPARTMENT REFERENCES ==="
+          grep -RniE "department|departemen|Department" craft-project/app/src/main/java || true
