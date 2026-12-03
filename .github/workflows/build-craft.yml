@@ -12,73 +12,51 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Extract uploaded CRAFT project
+      - name: Extract the latest CRAFT-V1 source
+        shell: bash
         run: |
           set -euo pipefail
-          ZIP=""
-          for candidate in CRAFT-Android-Advanced-v1.zip CRAFT-Android-GitHub-fixed-v3.zip CRAFT-Android-GitHub-fixed-v2.zip CRAFT-Android-GitHub.zip; do
-            if [ -f "$candidate" ]; then ZIP="$candidate"; break; fi
-          done
-          if [ -z "$ZIP" ]; then
-            echo "Tidak menemukan ZIP project CRAFT di root repository."
-            ls -la
-            exit 1
-          fi
-          echo "Menggunakan arsip: $ZIP"
-          mkdir -p craft-unpack
-          unzip -q "$ZIP" -d craft-unpack
+          test -f CRAFT-V1.zip || { echo "CRAFT-V1.zip tidak ditemukan di root repository"; exit 1; }
+          mkdir -p craft-unpack craft-project
+          unzip -q CRAFT-V1.zip -d craft-unpack
           SETTINGS="$(find craft-unpack -name settings.gradle.kts -type f -print -quit)"
-          if [ -z "$SETTINGS" ]; then
-            echo "settings.gradle.kts tidak ditemukan di dalam arsip."
-            find craft-unpack -maxdepth 4 -type f | head -100
-            exit 1
-          fi
+          test -n "$SETTINGS" || { echo "settings.gradle.kts tidak ditemukan"; exit 1; }
           PROJECT_DIR="$(dirname "$SETTINGS")"
-          if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "app/build.gradle.kts tidak ditemukan di folder project: $PROJECT_DIR"
-            find "$PROJECT_DIR" -maxdepth 3 -type f | head -100
-            exit 1
-          fi
+          test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "app/build.gradle.kts tidak ditemukan"; exit 1; }
           cp -a "$PROJECT_DIR"/. craft-project/
-          test -f craft-project/settings.gradle.kts
-          test -f craft-project/app/build.gradle.kts
+          echo "Project source: $PROJECT_DIR"
+          find craft-project -maxdepth 3 -type f | sort | head -80
 
-      - uses: actions/setup-java@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Configure Android SDK
-        run: echo "sdk.dir=$ANDROID_HOME" > craft-project/local.properties
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-
-      - name: Diagnose Kotlin source errors
-        if: always()
+      - name: Install Android SDK 35
         run: |
-          for spec in \
-            "engine/CraftEngine.kt:1:15" \
-            "ui/screens/DataAndLayoutScreens.kt:1:32" \
-            "viewmodel/CraftViewModel.kt:395:415" \
-            "viewmodel/CraftViewModel.kt:640:675" \
-            "pdf/PdfReportGenerator.kt:390:410" \
-            "pdf/PdfReportGenerator.kt:485:520"; do
-            file=${spec%%:*}; rest=${spec#*:}; start=${rest%%:*}; end=${rest##*:}
-            echo "===== $file:$start-$end ====="
-            sed -n "${start},${end}p" "craft-project/app/src/main/java/com/muhammadamin/craft/$file" || true
-          done
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "sdk.dir=$ANDROID_HOME" > craft-project/local.properties
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build debug APK
         working-directory: craft-project
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: CRAFT-FacilityLayout-v1.0.0-debug
+          name: CRAFT-V1-debug-APK
           path: craft-project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
