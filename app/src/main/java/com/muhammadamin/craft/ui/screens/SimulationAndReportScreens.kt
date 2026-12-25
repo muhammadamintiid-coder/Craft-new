@@ -2116,7 +2116,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Laporkan Bug & Masukan", fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Kirim laporan kendala langsung ke pengembang. Alamat tujuan terisi otomatis di aplikasi email.",
+                        text = "Mengalami kendala? atau ingin memberi masukan? segera kirim email ke developer untuk perbaikan aplikasi yang lebih baik!.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
