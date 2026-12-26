@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.muhammadamin.craft"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.muhammadamin.craft"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 5
-        versionName = "1.1.3"
+        targetSdk = 36
+        versionCode = 6
+        versionName = "1.1.4"
 
         vectorDrawables {
             useSupportLibrary = true
