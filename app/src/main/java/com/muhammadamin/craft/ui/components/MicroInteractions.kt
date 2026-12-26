@@ -30,6 +30,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -74,13 +76,13 @@ fun TactileButton(
                 color = contentColor
             )
             Spacer(Modifier.width(8.dp))
-            Text(text = loadingText, fontWeight = FontWeight.SemiBold)
+            Text(text = loadingText, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         } else {
             if (icon != null) {
                 icon()
                 Spacer(Modifier.width(8.dp))
             }
-            Text(text = text, fontWeight = FontWeight.SemiBold)
+            Text(text = text, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -82,6 +83,7 @@ import com.muhammadamin.craft.model.ReportType
 import com.muhammadamin.craft.model.SavedReport
 import com.muhammadamin.craft.ui.components.TactileButton
 import com.muhammadamin.craft.ui.i18n.AppLanguage
+import com.muhammadamin.craft.ui.i18n.t
 import com.muhammadamin.craft.ui.i18n.tr
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
@@ -110,16 +112,16 @@ private fun NoActiveProjectScreen(vm: CraftViewModel, title: String) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Belum ada proyek aktif", fontWeight = FontWeight.Bold)
+                    Text(t("Belum ada proyek aktif"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Buat proyek kosong, muat contoh perhitungan, atau impor proyek dari Beranda.",
+                        t("Buat proyek kosong, muat contoh perhitungan, atau impor proyek dari Beranda."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
                     TactileButton(
-                        text = "Ke Beranda",
+                        text = t("Ke Beranda"),
                         onClick = { vm.navigate(AppScreen.DASHBOARD) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -134,7 +136,7 @@ private fun NoActiveProjectScreen(vm: CraftViewModel, title: String) {
 fun OptimizationSetupScreen(vm: CraftViewModel) {
     val state by vm.uiState.collectAsState()
     val proj = state.activeProject ?: run {
-        NoActiveProjectScreen(vm, "Pengaturan Optimasi")
+        NoActiveProjectScreen(vm, t("Pengaturan Optimasi"))
         return
     }
     // Settings are local text until explicitly saved. Keying only by project
@@ -239,9 +241,9 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Ringkasan Kesiapan", fontWeight = FontWeight.Bold)
+                    Text(t("Ringkasan Kesiapan"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
-                    Text("Metode Optimasi", fontWeight = FontWeight.SemiBold)
+                    Text(t("Metode Optimasi"), fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     OptimizationMethod.entries.forEach { option ->
                         OutlinedButton(
@@ -259,13 +261,13 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     }
                     Text(
                         text = if (method == OptimizationMethod.TRADITIONAL) {
-                            "CRAFT Tradisional memperbaiki layout manual dengan pertukaran " +
-                                "departemen dan steepest descent."
+                            t("CRAFT Tradisional memperbaiki layout manual dengan pertukaran ") +
+                                t("departemen dan steepest descent.")
                         } else {
-                            "Sequential membangun layout serpentine dari urutan departemen, " +
-                                "lalu memperbaiki urutan tersebut."
-                        } + " Jarak rectilinear antar-centroid/titik tetap. " +
-                            "Hasilnya optimum lokal/terbaik yang ditemukan, bukan optimum global.",
+                            t("Sequential membangun layout serpentine dari urutan departemen, ") +
+                                t("lalu memperbaiki urutan tersebut.")
+                        } + t(" Jarak rectilinear antar-centroid/titik tetap. ") +
+                            t("Hasilnya optimum lokal/terbaik yang ditemukan, bukan optimum global."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -275,7 +277,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        "Batas aspek rasio: " + (proj.shapePolicy.maxBoundingAspectRatio?.let { "$it:1" } ?: "nonaktif") +
+                        t("Batas aspek rasio: ") + (proj.shapePolicy.maxBoundingAspectRatio?.let { "$it:1" } ?: t("nonaktif")) +
                             " • dummy ${CraftEngine.countOf(proj.initialGrid, CraftEngine.DUMMY)} sel" +
                             " • terblokir ${CraftEngine.countOf(proj.initialGrid, CraftEngine.BLOCKED)} sel",
                         style = MaterialTheme.typography.bodySmall
@@ -286,17 +288,17 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (showAdvanced) "Sembunyikan Parameter Lanjutan" else "Parameter Lanjutan")
+                        Text(if (showAdvanced) t("Sembunyikan Parameter Lanjutan") else t("Parameter Lanjutan"))
                     }
                     if (settingsDirty && !showAdvanced) {
                         Spacer(Modifier.height(6.dp))
-                        Text("Ada perubahan parameter lanjutan yang belum disimpan.",
+                        Text(t("Ada perubahan parameter lanjutan yang belum disimpan."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.tertiary)
                     }
                     if (showAdvanced) {
                     Spacer(Modifier.height(12.dp))
-                    Text("Mode Pertukaran", fontWeight = FontWeight.SemiBold)
+                    Text(t("Mode Pertukaran"), fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     ExchangeMode.entries.forEach { option ->
                         OutlinedButton(
@@ -317,7 +319,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     ) {
                         Text(
                             "Peringatan: 3-way/3-change dengan ${proj.departments.size} " +
-                                "departemen dapat lambat; kandidat dibatasi secara deterministik.",
+                                t("departemen dapat lambat; kandidat dibatasi secara deterministik."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.tertiary
                         )
@@ -327,7 +329,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = startCountText,
                             onValueChange = { startCountText = it },
-                            label = { Text("Jumlah start") },
+                            label = { Text(t("Jumlah start")) },
                             supportingText = { Text("1–${CraftEngine.MAX_STARTS}") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -336,8 +338,8 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = seedText,
                             onValueChange = { seedText = it },
-                            label = { Text("Seed acak") },
-                            supportingText = { Text("Seed sama = hasil sama") },
+                            label = { Text(t("Seed acak")) },
+                            supportingText = { Text(t("Seed sama = hasil sama")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -348,7 +350,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = bandWidthText,
                             onValueChange = { bandWidthText = it },
-                            label = { Text("Lebar band/aisle (sel)") },
+                            label = { Text(t("Lebar band/aisle (sel)")) },
                             supportingText = {
                                 Text("Tinggi strip horizontal, 1–${proj.rows} sel.")
                             },
@@ -357,10 +359,10 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(10.dp))
-                        Text("Urutan Awal Departemen", fontWeight = FontWeight.SemiBold)
+                        Text(t("Urutan Awal Departemen"), fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Departemen tetap mempertahankan indeks urutan dan lokasi tergambarnya. " +
-                                "Sel terblokir tidak dipakai; konstruksi yang terfragmentasi akan ditolak dengan alasan.",
+                            t("Departemen tetap mempertahankan indeks urutan dan lokasi tergambarnya. ") +
+                                t("Sel terblokir tidak dipakai; konstruksi yang terfragmentasi akan ditolak dengan alasan."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -380,7 +382,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                                         )
                                         if (department.isFixed) {
                                             Text(
-                                                "Tetap: indeks dan lokasi tidak berubah",
+                                                t("Tetap: indeks dan lokasi tidak berubah"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.tertiary
                                             )
@@ -431,7 +433,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     OutlinedTextField(
                         value = maxIterText,
                         onValueChange = { maxIterText = it },
-                        label = { Text("Maksimum Iterasi") },
+                        label = { Text(t("Maksimum Iterasi")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -441,14 +443,14 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = distanceUnitText,
                             onValueChange = { distanceUnitText = it },
-                            label = { Text("Satuan jarak") },
+                            label = { Text(t("Satuan jarak")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = flowUnitText,
                             onValueChange = { flowUnitText = it },
-                            label = { Text("Satuan flow") },
+                            label = { Text(t("Satuan flow")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -457,9 +459,9 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     OutlinedTextField(
                         value = costUnitText,
                         onValueChange = { costUnitText = it },
-                        label = { Text("Satuan cost per flow per jarak") },
+                        label = { Text(t("Satuan cost per flow per jarak")) },
                         supportingText = {
-                            Text("Format: Rp/(perjalanan·m); bukan OMH total per perjalanan.")
+                            Text(t("Format: Rp/(perjalanan·m); bukan OMH total per perjalanan."))
                         },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -471,9 +473,9 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Batas aspek rasio bounding box", fontWeight = FontWeight.SemiBold)
+                            Text(t("Batas aspek rasio bounding box"), fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Departemen nyata wajib kontinu. Dummy boleh terfragmentasi.",
+                                t("Departemen nyata wajib kontinu. Dummy boleh terfragmentasi."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -487,7 +489,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = aspectLimitText,
                             onValueChange = { aspectLimitText = it },
-                            label = { Text("Maksimum aspek rasio (mis. 4,0)") },
+                            label = { Text(t("Maksimum aspek rasio (mis. 4,0)")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -502,7 +504,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     Spacer(Modifier.height(10.dp))
                     if (!settingsValid) {
                         Text(
-                            text = "Periksa pengaturan: maksimum iterasi 1–10.000, jumlah start " +
+                            text = t("Periksa pengaturan: maksimum iterasi 1–10.000, jumlah start ") +
                                 "1–${CraftEngine.MAX_STARTS}, seed berupa bilangan bulat, lebar band " +
                                 "1–${proj.rows}, satuan tidak boleh kosong, dan aspek rasio minimal 1,0.",
                             color = MaterialTheme.colorScheme.error,
@@ -511,14 +513,14 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         Spacer(Modifier.height(8.dp))
                     } else if (settingsDirty) {
                         Text(
-                            text = "Ada perubahan pengaturan yang belum disimpan. Simpan dulu sebelum menjalankan simulasi.",
+                            text = t("Ada perubahan pengaturan yang belum disimpan. Simpan dulu sebelum menjalankan simulasi."),
                             color = MaterialTheme.colorScheme.tertiary,
                             style = MaterialTheme.typography.bodySmall
                         )
                         Spacer(Modifier.height(8.dp))
                     }
                     TactileButton(
-                        text = "Simpan Pengaturan Optimasi",
+                        text = t("Simpan Pengaturan Optimasi"),
                         enabled = settingsValid,
                         onClick = {
                             vm.updateProjectSettings(
@@ -546,18 +548,18 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Titik Tetap Eksternal", fontWeight = FontWeight.Bold)
+                    Text(t("Titik Tetap Eksternal"), fontWeight = FontWeight.Bold)
                     Text(
-                        "Pintu, dermaga, lift, atau utilitas tetap. Koordinat memakai asal " +
+                        t("Pintu, dermaga, lift, atau utilitas tetap. Koordinat memakai asal ") +
                             "kiri bawah grid: X ke kanan, Y ke atas (${proj.distanceUnit}). " +
-                            "Objective memasukkan flow/cost titik ↔ departemen dua arah.",
+                            t("Objective memasukkan flow/cost titik ↔ departemen dua arah."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(10.dp))
                     if (proj.fixedPoints.isEmpty()) {
                         Text(
-                            "Belum ada titik tetap. Objective hanya biaya antar-departemen.",
+                            t("Belum ada titik tetap. Objective hanya biaya antar-departemen."),
                             style = MaterialTheme.typography.bodySmall
                         )
                         Spacer(Modifier.height(8.dp))
@@ -615,7 +617,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     ) {
                         Icon(Icons.Outlined.Add, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Tambah Titik Tetap")
+                        Text(t("Tambah Titik Tetap"))
                     }
                 }
             }
@@ -633,7 +635,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (validation.isValid) "Data Valid & Siap Disimulasikan" else "Perlu Perbaikan Data",
+                            text = if (validation.isValid) t("Data Valid & Siap Disimulasikan") else t("Perlu Perbaikan Data"),
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -657,11 +659,11 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
                     onClick = { vm.navigate(AppScreen.DEPARTMENT_DATA) },
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Tambah Departemen Dulu") }
+                ) { Text(t("Tambah Departemen Dulu")) }
             }
 
             TactileButton(
-                text = "Jalankan Optimasi CRAFT",
+                text = t("Jalankan Optimasi CRAFT"),
                 enabled = validation.isValid && settingsValid && !settingsDirty &&
                     !state.isSimulating,
                 onClick = { vm.startSimulation() },
@@ -690,16 +692,16 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
     fixedPointToDelete?.let { point ->
         AlertDialog(
             onDismissRequest = { fixedPointToDelete = null },
-            title = { Text("Hapus Titik Tetap?") },
+            title = { Text(t("Hapus Titik Tetap?")) },
             text = { Text("Titik tetap '${point.name}' akan dihapus dari proyek.") },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteFixedPoint(point.id)
                     fixedPointToDelete = null
-                }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
+                }) { Text(t("Hapus"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { fixedPointToDelete = null }) { Text("Batal") }
+                TextButton(onClick = { fixedPointToDelete = null }) { Text(t("Batal")) }
             }
         )
     }
@@ -754,7 +756,7 @@ private fun FixedPointEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (initial.name.isBlank()) "Tambah Titik Tetap" else "Ubah Titik Tetap")
+            Text(if (initial.name.isBlank()) t("Tambah Titik Tetap") else t("Ubah Titik Tetap"))
         },
         text = {
             Column(
@@ -772,7 +774,7 @@ private fun FixedPointEditorDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nama titik tetap") },
+                    label = { Text(t("Nama titik tetap")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -808,7 +810,7 @@ private fun FixedPointEditorDialog(
                                     this[index] = value
                                 }
                             },
-                            label = { Text("Flow titik → dept") },
+                            label = { Text(t("Flow titik → dept")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -820,7 +822,7 @@ private fun FixedPointEditorDialog(
                                     this[index] = value
                                 }
                             },
-                            label = { Text("Cost titik → dept") },
+                            label = { Text(t("Cost titik → dept")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -834,7 +836,7 @@ private fun FixedPointEditorDialog(
                                     this[index] = value
                                 }
                             },
-                            label = { Text("Flow dept → titik") },
+                            label = { Text(t("Flow dept → titik")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -846,7 +848,7 @@ private fun FixedPointEditorDialog(
                                     this[index] = value
                                 }
                             },
-                            label = { Text("Cost dept → titik") },
+                            label = { Text(t("Cost dept → titik")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -855,7 +857,7 @@ private fun FixedPointEditorDialog(
                 }
                 if (!valid) {
                     Text(
-                        "Nama wajib diisi; koordinat harus angka valid; flow/cost harus nol atau positif.",
+                        t("Nama wajib diisi; koordinat harus angka valid; flow/cost harus nol atau positif."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -878,10 +880,10 @@ private fun FixedPointEditorDialog(
                         )
                     )
                 }
-            ) { Text("Simpan") }
+            ) { Text(t("Simpan")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text(t("Batal")) }
         }
     )
 }
@@ -891,7 +893,7 @@ private fun FixedPointEditorDialog(
 fun SimulationEngineScreen(vm: CraftViewModel) {
     val state by vm.uiState.collectAsState()
     val proj = state.activeProject ?: run {
-        NoActiveProjectScreen(vm, "Optimasi CRAFT")
+        NoActiveProjectScreen(vm, t("Optimasi CRAFT"))
         return
     }
     val latestSnap = state.liveSnapshots.lastOrNull()
@@ -904,14 +906,14 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                     Text(tr(state.preferences.language, "Optimasi CRAFT", "CRAFT Optimisation", "Pengoptimuman CRAFT"), fontWeight = FontWeight.Bold)
                     Text(
                         text = when {
-                            state.isCancelRequested -> "Status: Membatalkan..."
-                            state.simulationStatus == SimulationStatus.PAUSED -> "Status: Dijeda"
-                            state.simulationStatus == SimulationStatus.RUNNING -> "Status: Menghitung Iterasi..."
+                            state.isCancelRequested -> t("Status: Membatalkan...")
+                            state.simulationStatus == SimulationStatus.PAUSED -> t("Status: Dijeda")
+                            state.simulationStatus == SimulationStatus.RUNNING -> t("Status: Menghitung Iterasi...")
                             state.simulationStatus == SimulationStatus.CANCELLED ->
-                                "Status: Dibatalkan (hasil sementara)"
+                                t("Status: Dibatalkan (hasil sementara)")
                             state.simulationStatus == SimulationStatus.COMPLETED ->
-                                "Status: Selesai (optimum lokal)"
-                            else -> "Status: Belum dijalankan"
+                                t("Status: Selesai (optimum lokal)")
+                            else -> t("Status: Belum dijalankan")
                         },
                         style = MaterialTheme.typography.labelSmall
                     )
@@ -936,7 +938,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Iterasi", style = MaterialTheme.typography.labelSmall)
+                            Text(t("Iterasi"), style = MaterialTheme.typography.labelSmall)
                             Text(
                                 text = "${latestSnap?.iterationNumber ?: 0}",
                                 style = MaterialTheme.typography.titleLarge,
@@ -944,7 +946,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Total Biaya Saat Ini", style = MaterialTheme.typography.labelSmall)
+                            Text(t("Total Biaya Saat Ini"), style = MaterialTheme.typography.labelSmall)
                             Text(
                                 text = idFmt.format(latestSnap?.totalCost ?: 0.0),
                                 style = MaterialTheme.typography.titleLarge,
@@ -963,7 +965,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                     if (state.isSimulating) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             TactileButton(
-                                text = if (state.isPaused) "Lanjutkan" else "Jeda",
+                                text = if (state.isPaused) t("Lanjutkan") else t("Jeda"),
                                 onClick = { vm.togglePauseSimulation() },
                                 icon = {
                                     Icon(
@@ -980,12 +982,12 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                             ) {
                                 Icon(Icons.Outlined.Cancel, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Batalkan")
+                                Text(t("Batalkan"))
                             }
                         }
                     } else if (state.latestResult != null) {
                         TactileButton(
-                            text = "Lihat Hasil & Analisis Lengkap",
+                            text = t("Lihat Hasil & Analisis Lengkap"),
                             onClick = { vm.navigate(AppScreen.RESULTS_ANALYSIS) },
                             containerColor = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.fillMaxWidth()
@@ -999,7 +1001,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Riwayat Iterasi", fontWeight = FontWeight.Bold)
+                    Text(t("Riwayat Iterasi"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     state.liveSnapshots.forEach { snap ->
                         Column(
@@ -1055,16 +1057,16 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
     if (showCancelConfirm) {
         AlertDialog(
             onDismissRequest = { showCancelConfirm = false },
-            title = { Text("Batalkan Simulasi?") },
-            text = { Text("Proses akan dihentikan dan hasil sementara ditampilkan tanpa label optimum lokal.") },
+            title = { Text(t("Batalkan Simulasi?")) },
+            text = { Text(t("Proses akan dihentikan dan hasil sementara ditampilkan tanpa label optimum lokal.")) },
             confirmButton = {
                 TextButton(onClick = {
                     showCancelConfirm = false
                     vm.cancelSimulation()
-                }) { Text("Ya, Batalkan", color = MaterialTheme.colorScheme.error) }
+                }) { Text(t("Ya, Batalkan"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showCancelConfirm = false }) { Text("Lanjutkan") }
+                TextButton(onClick = { showCancelConfirm = false }) { Text(t("Lanjutkan")) }
             }
         )
     }
@@ -1075,7 +1077,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
 fun ResultsAnalysisScreen(vm: CraftViewModel) {
     val state by vm.uiState.collectAsState()
     val proj = state.activeProject ?: run {
-        NoActiveProjectScreen(vm, "Hasil & Analisis")
+        NoActiveProjectScreen(vm, t("Hasil & Analisis"))
         return
     }
     val result = state.latestResult
@@ -1095,10 +1097,10 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
         if (result == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Belum ada hasil simulasi untuk proyek ini.")
+                    Text(t("Belum ada hasil simulasi untuk proyek ini."))
                     Spacer(Modifier.height(10.dp))
                     TactileButton(
-                        text = "Ke Pengaturan Optimasi",
+                        text = t("Ke Pengaturan Optimasi"),
                         onClick = { vm.navigate(AppScreen.OPTIMIZATION_SETUP) }
                     )
                 }
@@ -1118,18 +1120,18 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Perbandingan Biaya Material Handling", fontWeight = FontWeight.Bold)
+                    Text(t("Perbandingan Biaya Material Handling"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Biaya Awal", style = MaterialTheme.typography.labelSmall)
+                            Text(t("Biaya Awal"), style = MaterialTheme.typography.labelSmall)
                             Text(idFmt.format(result.initialCost), fontWeight = FontWeight.Bold)
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Penghematan", style = MaterialTheme.typography.labelSmall)
+                            Text(t("Penghematan"), style = MaterialTheme.typography.labelSmall)
                             Text(
                                 text = "${idFmt.format(result.absoluteSavings)} (${idFmt.format(result.percentageSavings)}%)",
                                 fontWeight = FontWeight.Bold,
@@ -1137,7 +1139,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Biaya Akhir", style = MaterialTheme.typography.labelSmall)
+                            Text(t("Biaya Akhir"), style = MaterialTheme.typography.labelSmall)
                             Text(
                                 text = idFmt.format(result.finalCost),
                                 fontWeight = FontWeight.Bold,
@@ -1149,16 +1151,16 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                     Spacer(Modifier.height(14.dp))
                     val validPoints = result.snapshots.filter { it.stopReason == null }.map { it.totalCost }
                     if (validPoints.size >= 2) {
-                        Text("Grafik Perkembangan Biaya per Iterasi", style = MaterialTheme.typography.labelMedium)
+                        Text(t("Grafik Perkembangan Biaya per Iterasi"), style = MaterialTheme.typography.labelMedium)
                         Spacer(Modifier.height(6.dp))
                         CostProgressionChart(points = validPoints)
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
                         text = if (result.isCancelled) {
-                            "Status: hasil sementara — simulasi dibatalkan"
+                            t("Status: hasil sementara — simulasi dibatalkan")
                         } else {
-                            "Status: selesai — optimum lokal/terbaik yang ditemukan"
+                            t("Status: selesai — optimum lokal/terbaik yang ditemukan")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
@@ -1184,13 +1186,13 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                         )
                     }
                     Text(
-                        text = "Biaya awal: antar-departemen " +
+                        text = t("Biaya awal: antar-departemen ") +
                             "${idFmt.format(result.initialDepartmentCost)} + titik tetap " +
                             "${idFmt.format(result.initialFixedPointCost)}",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "Biaya akhir: antar-departemen " +
+                        text = t("Biaya akhir: antar-departemen ") +
                             "${idFmt.format(result.finalDepartmentCost)} + titik tetap " +
                             "${idFmt.format(result.finalFixedPointCost)}",
                         style = MaterialTheme.typography.bodySmall
@@ -1214,9 +1216,9 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Keterbatasan: hasil CRAFT ini hanya meminimalkan biaya material handling " +
-                            "berbasis centroid. Hasilnya bukan pengganti evaluasi ARC, keselamatan, " +
-                            "sanitasi, jalur aisle, dan kelayakan operasional.",
+                        text = t("Keterbatasan: hasil CRAFT ini hanya meminimalkan biaya material handling ") +
+                            t("berbasis centroid. Hasilnya bukan pengganti evaluasi ARC, keselamatan, ") +
+                            t("sanitasi, jalur aisle, dan kelayakan operasional."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1230,10 +1232,10 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Alternatif Terbaik Unik", fontWeight = FontWeight.Bold)
+                        Text(t("Alternatif Terbaik Unik"), fontWeight = FontWeight.Bold)
                         Text(
-                            "Pilih alternatif untuk dilihat. Layout proyek tidak berubah " +
-                                "sampai Anda menekan Terapkan dan mengonfirmasi.",
+                            t("Pilih alternatif untuk dilihat. Layout proyek tidak berubah ") +
+                                t("sampai Anda menekan Terapkan dan mengonfirmasi."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1254,7 +1256,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = "Antar-departemen " +
+                                        text = t("Antar-departemen ") +
                                             "${idFmt.format(alternative.departmentCost)} • " +
                                             "titik tetap ${idFmt.format(alternative.fixedPointCost)}" +
                                             if (alternative.sequence.isNotEmpty()) {
@@ -1263,7 +1265,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                                                 ""
                                             } +
                                             if (alternative.isCancelled) {
-                                                " • sementara/dibatalkan"
+                                                t(" • sementara/dibatalkan")
                                             } else {
                                                 ""
                                             },
@@ -1293,7 +1295,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Terapkan sebagai Layout Proyek")
+                            Text(t("Terapkan sebagai Layout Proyek"))
                         }
                     }
                 }
@@ -1304,7 +1306,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Geometri Departemen Awal → Akhir", fontWeight = FontWeight.Bold)
+                    Text(t("Geometri Departemen Awal → Akhir"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     result.departments.forEachIndexed { index, department ->
                         val entity = index + 1
@@ -1355,7 +1357,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Riwayat Pertukaran Departemen", fontWeight = FontWeight.Bold)
+                    Text(t("Riwayat Pertukaran Departemen"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     result.snapshots.filter { it.iterationNumber > 0 }.forEach { snap ->
                         Row(
@@ -1384,10 +1386,10 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Perbandingan Tata Letak", fontWeight = FontWeight.Bold)
+                    Text(t("Perbandingan Tata Letak"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("initial" to "Awal", "final" to "Akhir", "both" to "Awal → Akhir")
+                        listOf("initial" to t("Awal"), "final" to t("Akhir"), "both" to t("Awal → Akhir"))
                             .forEach { (value, label) ->
                                 androidx.compose.material3.FilterChip(
                                     selected = layoutView == value,
@@ -1417,17 +1419,17 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Cetak PDF Hasil Optimasi (A4)", fontWeight = FontWeight.Bold)
+                    Text(t("Cetak PDF Hasil Optimasi (A4)"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
                     val context = LocalContext.current
                     TactileButton(
-                        text = "Ekspor Data ke Excel (CSV)",
+                        text = t("Ekspor Data ke Excel (CSV)"),
                         onClick = { vm.exportResultsCsv(context) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(8.dp))
                     TactileButton(
-                        text = "Buat Laporan Ringkas (PDF)",
+                        text = t("Buat Laporan Ringkas (PDF)"),
                         isLoading = state.isGeneratingPdf,
                         onClick = { vm.generatePdfReport(ReportType.QUICK) },
                         icon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
@@ -1435,7 +1437,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
                     )
                     Spacer(Modifier.height(8.dp))
                     TactileButton(
-                        text = "Buat Laporan Teknis Lengkap (PDF)",
+                        text = t("Buat Laporan Teknis Lengkap (PDF)"),
                         isLoading = state.isGeneratingPdf,
                         onClick = { vm.generatePdfReport(ReportType.FULL) },
                         containerColor = MaterialTheme.colorScheme.tertiary,
@@ -1450,22 +1452,22 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
     alternativeToApply?.let { alternative ->
         AlertDialog(
             onDismissRequest = { alternativeToApply = null },
-            title = { Text("Terapkan Alternatif?") },
+            title = { Text(t("Terapkan Alternatif?")) },
             text = {
                 Text(
-                    "Layout proyek saat ini akan diganti dengan alternatif peringkat " +
+                    t("Layout proyek saat ini akan diganti dengan alternatif peringkat ") +
                         "${alternative.rank} (biaya ${idFmt.format(alternative.totalCost)}). " +
-                        "Data departemen, matriks, dan titik tetap tidak berubah."
+                        t("Data departemen, matriks, dan titik tetap tidak berubah.")
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     vm.applyLayoutAlternative(alternative)
                     alternativeToApply = null
-                }) { Text("Terapkan") }
+                }) { Text(t("Terapkan")) }
             },
             dismissButton = {
-                TextButton(onClick = { alternativeToApply = null }) { Text("Batal") }
+                TextButton(onClick = { alternativeToApply = null }) { Text(t("Batal")) }
             }
         )
     }
@@ -1596,8 +1598,8 @@ fun StaticLayoutGrid(project: CraftProject, grid: List<List<Int>>, cellSizeDp: I
         }
     }
     Text(
-        text = "Legenda: kode = departemen, · = dummy (0), × = terblokir (-1), " +
-            "◆ = titik tetap, ! = nilai grid tidak dikenal.",
+        text = t("Legenda: kode = departemen, · = dummy (0), × = terblokir (-1), ") +
+            t("◆ = titik tetap, ! = nilai grid tidak dikenal."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -1607,7 +1609,7 @@ fun StaticLayoutGrid(project: CraftProject, grid: List<List<Int>>, cellSizeDp: I
         Text(
             text = "◆ ${point.name}: X ${idFmt.format(point.x)}, " +
                 "Y ${idFmt.format(point.y)} ${project.distanceUnit}" +
-                if (inside) "" else " (di luar grid)",
+                if (inside) "" else t(" (di luar grid)"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1625,7 +1627,7 @@ fun ReportCenterScreen(vm: CraftViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Laporan", fontWeight = FontWeight.Bold) }
+            title = { Text(t("Laporan"), fontWeight = FontWeight.Bold) }
         )
 
         Column(
@@ -1645,26 +1647,26 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Buat Laporan", fontWeight = FontWeight.Bold)
+                    Text(t("Buat Laporan"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (activeProject == null) "Belum ada proyek aktif."
+                        if (activeProject == null) t("Belum ada proyek aktif.")
                         else "Proyek aktif: ${activeProject.name}",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Text(if (identityReady) "✓ Identitas laporan lengkap" else "• Identitas laporan belum lengkap",
+                    Text(if (identityReady) t("✓ Identitas laporan lengkap") else t("• Identitas laporan belum lengkap"),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (identityReady) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
-                    Text(if (activeResult != null) "✓ Hasil optimasi tersedia" else "• Hasil optimasi belum tersedia",
+                    Text(if (activeResult != null) t("✓ Hasil optimasi tersedia") else t("• Hasil optimasi belum tersedia"),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (activeResult != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
-                    Text("✓ Metode dan keterbatasan optimum lokal dicantumkan dalam PDF",
+                    Text(t("✓ Metode dan keterbatasan optimum lokal dicantumkan dalam PDF"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.height(10.dp))
                     if (activeResult != null && identityReady) {
                         TactileButton(
-                            text = "Buat Laporan Ringkas (PDF)",
+                            text = t("Buat Laporan Ringkas (PDF)"),
                             isLoading = state.isGeneratingPdf,
                             onClick = { vm.generatePdfReport(ReportType.QUICK) },
                             icon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
@@ -1672,7 +1674,7 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                         )
                         Spacer(Modifier.height(8.dp))
                         TactileButton(
-                            text = "Buat Laporan Teknis Lengkap (PDF)",
+                            text = t("Buat Laporan Teknis Lengkap (PDF)"),
                             isLoading = state.isGeneratingPdf,
                             onClick = { vm.generatePdfReport(ReportType.FULL) },
                             containerColor = MaterialTheme.colorScheme.tertiary,
@@ -1693,17 +1695,17 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(when { activeProject == null -> "Pilih atau Buat Proyek"; identityReady -> "Jalankan Optimasi Dulu"; else -> "Lengkapi Profil Laporan" })
+                            Text(when { activeProject == null -> t("Pilih atau Buat Proyek"); identityReady -> t("Jalankan Optimasi Dulu"); else -> t("Lengkapi Profil Laporan") })
                         }
                     }
                 }
             }
 
-            Text("Arsip Laporan", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(t("Arsip Laporan"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = archiveQuery,
                 onValueChange = { archiveQuery = it },
-                label = { Text("Cari proyek, kode, atau jenis laporan") },
+                label = { Text(t("Cari proyek, kode, atau jenis laporan")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -1719,10 +1721,10 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(if (state.savedReports.isEmpty()) "Belum ada arsip laporan PDF." else "Tidak ada arsip yang cocok.", fontWeight = FontWeight.Bold)
+                        Text(if (state.savedReports.isEmpty()) t("Belum ada arsip laporan PDF.") else t("Tidak ada arsip yang cocok."), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Jalankan simulasi CRAFT lalu buat laporan dari hasil optimasi.",
+                            text = t("Jalankan simulasi CRAFT lalu buat laporan dari hasil optimasi."),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -1763,16 +1765,16 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                             ) {
                                 Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Pratinjau")
+                                Text(t("Pratinjau"))
                             }
                             IconButton(onClick = { vm.shareReportPdf(context, report) }) {
-                                Icon(Icons.Outlined.Share, contentDescription = "Bagikan PDF")
+                                Icon(Icons.Outlined.Share, contentDescription = t("Bagikan PDF"))
                             }
                             IconButton(onClick = { vm.printReportPdf(context, report) }) {
-                                Icon(Icons.Outlined.Print, contentDescription = "Cetak PDF")
+                                Icon(Icons.Outlined.Print, contentDescription = t("Cetak PDF"))
                             }
                             IconButton(onClick = { reportToDelete = report }) {
-                                Icon(Icons.Outlined.Delete, contentDescription = "Hapus")
+                                Icon(Icons.Outlined.Delete, contentDescription = t("Hapus"))
                             }
                         }
                     }
@@ -1784,16 +1786,16 @@ fun ReportCenterScreen(vm: CraftViewModel) {
     reportToDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { reportToDelete = null },
-            title = { Text("Hapus Arsip PDF?") },
+            title = { Text(t("Hapus Arsip PDF?")) },
             text = { Text("Dokumen ${target.reportCode} akan dihapus dari perangkat.") },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteSavedReport(target)
                     reportToDelete = null
-                }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
+                }) { Text(t("Hapus"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { reportToDelete = null }) { Text("Batal") }
+                TextButton(onClick = { reportToDelete = null }) { Text(t("Batal")) }
             }
         )
     }
@@ -1822,9 +1824,9 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
             scope.launch(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(content) }
-                        ?: error("File tujuan tidak dapat dibuka")
+                        ?: error(t("File tujuan tidak dapat dibuka"))
                 }.onSuccess {
-                    withContext(Dispatchers.Main) { vm.showToast("File ekspor tersimpan.") }
+                    withContext(Dispatchers.Main) { vm.showToast(t("File ekspor tersimpan.")) }
                 }.onFailure { error ->
                     withContext(Dispatchers.Main) { vm.showToast("Ekspor gagal: ${error.message}") }
                 }
@@ -1838,7 +1840,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
             scope.launch(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: error("File impor tidak dapat dibuka")
+                        ?: error(t("File impor tidak dapat dibuka"))
                 }.onSuccess { text ->
                     withContext(Dispatchers.Main) { vm.importProjectsJson(text) }
                 }.onFailure { error ->
@@ -1884,7 +1886,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(tr(state.preferences.language, "Profil Laporan", "Report Profile", "Profil Laporan"), fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Perubahan hanya berlaku untuk laporan baru; laporan terdahulu tetap menyimpan identitas saat dibuat.",
+                        text = t("Perubahan hanya berlaku untuk laporan baru; laporan terdahulu tetap menyimpan identitas saat dibuat."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1892,7 +1894,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     OutlinedTextField(
                         value = fullName,
                         onValueChange = { fullName = it; savedConfirmation = false },
-                        label = { Text("Nama Lengkap") },
+                        label = { Text(t("Nama Lengkap")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1900,7 +1902,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     OutlinedTextField(
                         value = institution,
                         onValueChange = { institution = it; savedConfirmation = false },
-                        label = { Text("Institusi / Universitas") },
+                        label = { Text(t("Institusi / Universitas")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1912,7 +1914,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                         isError = nim.isNotBlank() && !nimValid,
                         supportingText = {
                             if (nim.isNotBlank() && !nimValid) {
-                                Text("Gunakan 3–30 karakter huruf/angka; titik, garis bawah, garis miring, atau tanda hubung diperbolehkan.")
+                                Text(t("Gunakan 3–30 karakter huruf/angka; titik, garis bawah, garis miring, atau tanda hubung diperbolehkan."))
                             }
                         },
                         singleLine = true,
@@ -1920,7 +1922,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     )
                     Spacer(Modifier.height(12.dp))
                     TactileButton(
-                        text = "Simpan Perubahan Identitas",
+                        text = t("Simpan Perubahan Identitas"),
                         enabled = isValid && isDirty,
                         onClick = {
                             vm.saveProfile(fullName, institution, nim, isInitialSetup = false)
@@ -1930,28 +1932,10 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     )
                     if (savedConfirmation && !isDirty) {
                         Spacer(Modifier.height(8.dp))
-                        Text("✓ Profil tersimpan untuk laporan baru.",
+                        Text(t("✓ Profil tersimpan untuk laporan baru."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(tr(state.preferences.language, "Tampilan", "Appearance", "Paparan"), fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Mode Gelap")
-                        Switch(checked = state.darkTheme, onCheckedChange = { vm.toggleDarkTheme(it) })
                     }
                 }
             }
@@ -1968,7 +1952,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     Text(
                         tr(
                             state.preferences.language,
-                            "Bahasa aplikasi langsung berlaku pada menu dan layar utama.",
+                            t("Bahasa aplikasi langsung berlaku pada menu dan layar utama."),
                             "The app language applies immediately to the menus and main screens.",
                             "Bahasa aplikasi terus berkuat kuasa pada menu dan skrin utama."
                         ),
@@ -1978,15 +1962,17 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     Spacer(Modifier.height(8.dp))
                     AppLanguage.entries.forEach { option ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable { vm.setLanguage(option) }
+                                .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
                                 selected = state.preferences.language == option,
                                 onClick = { vm.setLanguage(option) }
                             )
-                            Column {
-                                Text(option.displayName, fontWeight = FontWeight.SemiBold)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(option.displayName, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 Text(
                                     option.nativeName,
                                     style = MaterialTheme.typography.bodySmall,
@@ -2005,41 +1991,41 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(tr(state.preferences.language, "Preferensi Perhitungan & Tampilan", "Calculation & Display Preferences", "Keutamaan Pengiraan & Paparan"), fontWeight = FontWeight.Bold)
                     Text(
-                        "Satuan dan aspek rasio menjadi nilai awal untuk proyek kosong baru.",
+                        t("Satuan dan aspek rasio menjadi nilai awal untuk proyek kosong baru."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(value = prefDistance, onValueChange = { prefDistance = it },
-                            label = { Text("Satuan jarak") }, singleLine = true, modifier = Modifier.weight(1f))
+                            label = { Text(t("Satuan jarak")) }, singleLine = true, modifier = Modifier.weight(1f))
                         OutlinedTextField(value = prefFlow, onValueChange = { prefFlow = it },
-                            label = { Text("Satuan flow") }, singleLine = true, modifier = Modifier.weight(1f))
+                            label = { Text(t("Satuan flow")) }, singleLine = true, modifier = Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = prefCost, onValueChange = { prefCost = it },
-                        label = { Text("Satuan cost per flow per jarak") }, singleLine = true,
+                        label = { Text(t("Satuan cost per flow per jarak")) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Batas aspek rasio default", modifier = Modifier.weight(1f))
+                        Text(t("Batas aspek rasio default"), modifier = Modifier.weight(1f))
                         Switch(checked = prefAspectEnabled, onCheckedChange = { prefAspectEnabled = it })
                     }
                     if (prefAspectEnabled) {
                         OutlinedTextField(value = prefAspect, onValueChange = { prefAspect = it },
-                            label = { Text("Maksimum aspek rasio") },
+                            label = { Text(t("Maksimum aspek rasio")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Tampilkan label departemen di Layout", modifier = Modifier.weight(1f))
+                        Text(t("Tampilkan label departemen di Layout"), modifier = Modifier.weight(1f))
                         Switch(checked = prefLabels, onCheckedChange = { prefLabels = it })
                     }
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Tampilkan penanda centroid di Layout", modifier = Modifier.weight(1f))
+                        Text(t("Tampilkan penanda centroid di Layout"), modifier = Modifier.weight(1f))
                         Switch(checked = prefCentroids, onCheckedChange = { prefCentroids = it })
                     }
                     val parsedPrefAspect = prefAspect.replace(",", ".").toDoubleOrNull()
@@ -2047,12 +2033,12 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                         (!prefAspectEnabled || (parsedPrefAspect != null && parsedPrefAspect.isFinite() &&
                             parsedPrefAspect >= 1.0))
                     if (!prefValid) {
-                        Text("Periksa satuan dan aspek rasio (minimal 1,0).",
+                        Text(t("Periksa satuan dan aspek rasio (minimal 1,0)."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.height(6.dp))
                     }
                     TactileButton(
-                        text = "Simpan Preferensi",
+                        text = t("Simpan Preferensi"),
                         enabled = prefValid,
                         onClick = {
                             vm.savePreferences(UiPreferences(
@@ -2077,8 +2063,8 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Data", fontWeight = FontWeight.Bold)
                     Text(
-                        "Ekspor/impor memakai file JSON CRAFT. Impor selalu membuat salinan baru dan tidak menimpa proyek lama. " +
-                            "Backup berisi semua proyek, tanpa profil/NIM.",
+                        t("Ekspor/impor memakai file JSON CRAFT. Impor selalu membuat salinan baru dan tidak menimpa proyek lama. ") +
+                            t("Backup berisi semua proyek, tanpa profil/NIM."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2090,7 +2076,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                             exportLauncher.launch("CRAFT_Proyek.json")
                         },
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                    ) { Text("Ekspor Proyek Aktif") }
+                    ) { Text(t("Ekspor Proyek Aktif")) }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         enabled = state.projects.isNotEmpty(),
@@ -2099,18 +2085,18 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                             exportLauncher.launch("CRAFT_Backup_Semua_Proyek.json")
                         },
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                    ) { Text("Backup Semua Proyek") }
+                    ) { Text(t("Backup Semua Proyek")) }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                    ) { Text("Impor Proyek / Backup") }
+                    ) { Text(t("Impor Proyek / Backup")) }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         enabled = state.projects.isNotEmpty() || state.savedReports.isNotEmpty(),
                         onClick = { showDeleteAllConfirm = true },
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                    ) { Text("Hapus Semua Proyek & Arsip", color = MaterialTheme.colorScheme.error) }
+                    ) { Text(t("Hapus Semua Proyek & Arsip"), color = MaterialTheme.colorScheme.error) }
                 }
             }
 
@@ -2122,33 +2108,33 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     Text(tr(state.preferences.language, "Bantuan & Metode", "Help & Method", "Bantuan & Kaedah"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Biaya total = biaya antar-departemen + biaya titik tetap eksternal. " +
-                            "Keduanya memakai flow × cost × jarak rectilinear; cost harus " +
-                            "per satuan flow per satuan jarak.",
+                        t("Biaya total = biaya antar-departemen + biaya titik tetap eksternal. ") +
+                            t("Keduanya memakai flow × cost × jarak rectilinear; cost harus ") +
+                            t("per satuan flow per satuan jarak."),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Metode yang tersedia: CRAFT Tradisional 2-way/3-way dan Sequential " +
-                            "aisle layout 2-change/3-change, keduanya steepest descent dan " +
-                            "dapat dijalankan multi-start acak terseed. Hasilnya optimum " +
-                            "lokal/terbaik yang ditemukan, bukan jaminan optimum global.",
+                        t("Metode yang tersedia: CRAFT Tradisional 2-way/3-way dan Sequential ") +
+                            t("aisle layout 2-change/3-change, keduanya steepest descent dan ") +
+                            t("dapat dijalankan multi-start acak terseed. Hasilnya optimum ") +
+                            t("lokal/terbaik yang ditemukan, bukan jaminan optimum global."),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Dummy (0) adalah ruang kosong yang boleh dipertukarkan dan boleh terpisah. " +
-                            "Sel terblokir (-1) tidak pernah dipakai. Departemen tetap tidak berpindah; " +
-                            "pada Sequential indeks urutannya juga tetap. Departemen nyata wajib " +
-                            "kontinu dan dibatasi aspek rasio bila kebijakan aktif. Kandidat " +
-                            "3-way/3-change dibatasi deterministik agar komputasi terkendali.",
+                        t("Dummy (0) adalah ruang kosong yang boleh dipertukarkan dan boleh terpisah. ") +
+                            t("Sel terblokir (-1) tidak pernah dipakai. Departemen tetap tidak berpindah; ") +
+                            t("pada Sequential indeks urutannya juga tetap. Departemen nyata wajib ") +
+                            t("kontinu dan dibatasi aspek rasio bila kebijakan aktif. Kandidat ") +
+                            t("3-way/3-change dibatasi deterministik agar komputasi terkendali."),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Keterbatasan: ARC, keselamatan, sanitasi, jalur aisle, titik ambil-letak, dan " +
-                            "kelayakan operasional tetap harus dievaluasi terpisah. Rujukan metode: " +
-                            "Buffa, Armour & Vollmann (1964); Tompkins dkk.; Jensen, Operations Research Models and Methods.",
+                        t("Keterbatasan: ARC, keselamatan, sanitasi, jalur aisle, titik ambil-letak, dan ") +
+                            t("kelayakan operasional tetap harus dievaluasi terpisah. Rujukan metode: ") +
+                            t("Buffa, Armour & Vollmann (1964); Tompkins dkk.; Jensen, Operations Research Models and Methods."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2162,7 +2148,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(tr(state.preferences.language, "Laporkan Bug & Masukan", "Report a Bug & Feedback", "Laporkan Pepijat & Maklum Balas"), fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Mengalami kendala? atau punya masukan? segera lapor ke kami untuk perbaikan aplikasi yang lebih baik! ",
+                        text = t("Mengalami kendala? atau punya masukan? segera lapor ke kami untuk perbaikan aplikasi yang lebih baik! "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2174,7 +2160,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     ) {
                         Icon(Icons.Outlined.BugReport, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Laporkan Bug via Email")
+                        Text(t("Laporkan Bug via Email"))
                     }
                 }
             }
@@ -2193,7 +2179,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Perancangan tata letak fasilitas dengan CRAFT Tradisional, Sequential aisle layout, multi-start terseed, dan titik tetap eksternal; hasil berupa optimum lokal/terbaik yang ditemukan.",
+                        text = t("Perancangan tata letak fasilitas dengan CRAFT Tradisional, Sequential aisle layout, multi-start terseed, dan titik tetap eksternal; hasil berupa optimum lokal/terbaik yang ditemukan."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2212,19 +2198,19 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
     if (showDeleteAllConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteAllConfirm = false },
-            title = { Text("Hapus Semua Proyek & Arsip?") },
+            title = { Text(t("Hapus Semua Proyek & Arsip?")) },
             text = {
-                Text("Semua proyek dan arsip laporan PDF di aplikasi akan dihapus permanen. " +
-                    "Profil laporan tetap tersimpan. Buat backup dulu bila masih diperlukan.")
+                Text(t("Semua proyek dan arsip laporan PDF di aplikasi akan dihapus permanen. ") +
+                    t("Profil laporan tetap tersimpan. Buat backup dulu bila masih diperlukan."))
             },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteAllConfirm = false
                     vm.deleteAllProjectsAndReports()
-                }) { Text("Hapus Semua", color = MaterialTheme.colorScheme.error) }
+                }) { Text(t("Hapus Semua"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteAllConfirm = false }) { Text("Batal") }
+                TextButton(onClick = { showDeleteAllConfirm = false }) { Text(t("Batal")) }
             }
         )
     }

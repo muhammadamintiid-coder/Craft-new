@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import com.muhammadamin.craft.engine.CraftEngine
 import com.muhammadamin.craft.ui.components.TactileButton
 import com.muhammadamin.craft.ui.i18n.AppLanguage
+import com.muhammadamin.craft.ui.i18n.t
 import com.muhammadamin.craft.ui.i18n.tr
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
@@ -89,7 +90,7 @@ private fun DataSectionSwitcher(current: AppScreen, onSelect: (AppScreen) -> Uni
         FilterChip(
             selected = current == AppScreen.DEPARTMENT_DATA,
             onClick = { onSelect(AppScreen.DEPARTMENT_DATA) },
-            label = { Text("Departemen", maxLines = 1, softWrap = false) },
+            label = { Text(t("Departemen"), maxLines = 1, softWrap = false) },
             modifier = Modifier.weight(1f)
         )
         FilterChip(
@@ -122,16 +123,16 @@ private fun NoActiveProjectScreen(vm: CraftViewModel, title: String) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Belum ada proyek aktif", fontWeight = FontWeight.Bold)
+                    Text(t("Belum ada proyek aktif"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Buat proyek kosong, muat contoh perhitungan, atau impor proyek dari Beranda.",
+                        t("Buat proyek kosong, muat contoh perhitungan, atau impor proyek dari Beranda."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
                     TactileButton(
-                        text = "Ke Beranda",
+                        text = t("Ke Beranda"),
                         onClick = { vm.navigate(AppScreen.DASHBOARD) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -146,7 +147,7 @@ private fun NoActiveProjectScreen(vm: CraftViewModel, title: String) {
 fun DepartmentDataScreen(vm: CraftViewModel) {
     val state by vm.uiState.collectAsState()
     val proj = state.activeProject ?: run {
-        NoActiveProjectScreen(vm, "Data Departemen")
+        NoActiveProjectScreen(vm, t("Data Departemen"))
         return
     }
 
@@ -188,11 +189,11 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text("Mulai dari departemen pertama", fontWeight = FontWeight.Bold)
+                        Text(t("Mulai dari departemen pertama"), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Proyek ini masih kosong. Tambahkan minimal dua departemen, " +
-                                "lalu isi matriks flow/cost dan gambar layout awal.",
+                            t("Proyek ini masih kosong. Tambahkan minimal dua departemen, ") +
+                                t("lalu isi matriks flow/cost dan gambar layout awal."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -204,7 +205,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Ringkasan Luas", fontWeight = FontWeight.Bold)
+                    Text(t("Ringkasan Luas"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Target departemen: $totalTarget sel • kapasitas grid: $capacity sel" +
@@ -213,7 +214,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                     )
                     Text(
                         text = when {
-                            totalTarget == usableCapacity -> "✓ Pas: seluruh ruang yang dapat dipakai teralokasi."
+                            totalTarget == usableCapacity -> t("✓ Pas: seluruh ruang yang dapat dipakai teralokasi.")
                             totalTarget < usableCapacity ->
                                 "Kurang ${usableCapacity - totalTarget} sel dari ruang yang dapat dipakai; sisanya dapat menjadi dummy."
                             else -> "Lebih ${totalTarget - usableCapacity} sel dari ruang yang dapat dipakai; kurangi target luas."
@@ -231,22 +232,22 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Tambah Departemen Baru (Maks. 15)", fontWeight = FontWeight.Bold)
+                    Text(t("Tambah Departemen Baru (Maks. 15)"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = code,
                             onValueChange = { code = it.take(4) },
-                            label = { Text("Kode *") },
-                            placeholder = { Text("Kode departemen") },
+                            label = { Text(t("Kode *")) },
+                            placeholder = { Text(t("Kode departemen")) },
                             singleLine = true,
                             modifier = Modifier.weight(0.35f)
                         )
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Nama Departemen *") },
-                            placeholder = { Text("Nama departemen") },
+                            label = { Text(t("Nama Departemen *")) },
+                            placeholder = { Text(t("Nama departemen")) },
                             singleLine = true,
                             modifier = Modifier.weight(0.65f)
                         )
@@ -259,14 +260,14 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = areaText,
                             onValueChange = { areaText = it },
-                            label = { Text("Luas (Jumlah Sel) *") },
-                            placeholder = { Text("Jumlah sel") },
+                            label = { Text(t("Luas (Jumlah Sel) *")) },
+                            placeholder = { Text(t("Jumlah sel")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Tetap", style = MaterialTheme.typography.bodySmall)
+                            Text(t("Tetap"), style = MaterialTheme.typography.bodySmall)
                             Spacer(Modifier.width(6.dp))
                             Switch(checked = isFixed, onCheckedChange = { isFixed = it })
                         }
@@ -282,7 +283,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                         Spacer(Modifier.height(6.dp))
                     }
                     TactileButton(
-                        text = "Tambah Departemen",
+                        text = t("Tambah Departemen"),
                         enabled = addValid,
                         onClick = {
                             val area = areaText.toIntOrNull() ?: 1
@@ -381,11 +382,11 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                             )
                             Text(
                                 text = when {
-                                    actualCells == 0 -> "Belum ditempatkan di layout."
-                                    !contiguous -> "Terfragmentasi: sel departemen belum menyatu."
+                                    actualCells == 0 -> t("Belum ditempatkan di layout.")
+                                    !contiguous -> t("Terfragmentasi: sel departemen belum menyatu.")
                                     actualCells != dept.areaCells ->
-                                        "Kontinu, tetapi jumlah sel belum sesuai target."
-                                    else -> "Kontinu dan sesuai target."
+                                        t("Kontinu, tetapi jumlah sel belum sesuai target.")
+                                    else -> t("Kontinu dan sesuai target.")
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (placementReady) {
@@ -421,7 +422,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                                 },
                                 label = {
                                     Text(
-                                        "Dapat Berpindah",
+                                        t("Dapat Berpindah"),
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -435,7 +436,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                                 },
                                 label = {
                                     Text(
-                                        "Tetap",
+                                        t("Tetap"),
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -452,35 +453,35 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
     if (editingIndex >= 0) {
         AlertDialog(
             onDismissRequest = { editingIndex = -1 },
-            title = { Text("Edit Departemen") },
+            title = { Text(t("Edit Departemen")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = editingCode,
                         onValueChange = { editingCode = it.take(4) },
-                        label = { Text("Kode Departemen") },
+                        label = { Text(t("Kode Departemen")) },
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = editingName,
                         onValueChange = { editingName = it },
-                        label = { Text("Nama Departemen") },
+                        label = { Text(t("Nama Departemen")) },
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = editingAreaText,
                         onValueChange = { editingAreaText = it },
-                        label = { Text("Luas Target (jumlah sel)") },
+                        label = { Text(t("Luas Target (jumlah sel)")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Tetap (tidak berpindah)", modifier = Modifier.weight(1f))
+                        Text(t("Tetap (tidak berpindah)"), modifier = Modifier.weight(1f))
                         Switch(checked = editingFixed, onCheckedChange = { editingFixed = it })
                     }
                     Text(
-                        "Mengubah luas target tidak mengubah grid secara otomatis. " +
-                            "Sesuaikan sel departemen ini di menu Layout setelah menyimpan.",
+                        t("Mengubah luas target tidak mengubah grid secara otomatis. ") +
+                            t("Sesuaikan sel departemen ini di menu Layout setelah menyimpan."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -507,10 +508,10 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                         vm.updateDepartment(editingIndex, editingCode, editingName, editArea ?: 1, editingFixed)
                         editingIndex = -1
                     }
-                ) { Text("Simpan") }
+                ) { Text(t("Simpan")) }
             },
             dismissButton = {
-                TextButton(onClick = { editingIndex = -1 }) { Text("Batal") }
+                TextButton(onClick = { editingIndex = -1 }) { Text(t("Batal")) }
             }
         )
     }
@@ -521,7 +522,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
 fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
     val state by vm.uiState.collectAsState()
     val proj = state.activeProject ?: run {
-        NoActiveProjectScreen(vm, if (isFlow) "Matriks Flow" else "Matriks Cost")
+        NoActiveProjectScreen(vm, if (isFlow) t("Matriks Flow") else t("Matriks Cost"))
         return
     }
     val matrix = if (isFlow) proj.flowMatrix else proj.costMatrix
@@ -534,7 +535,7 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
             scope.launch(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: error("File CSV tidak dapat dibuka")
+                        ?: error(t("File CSV tidak dapat dibuka"))
                 }.onSuccess { text ->
                     withContext(Dispatchers.Main) {
                         pasteBuffer = text
@@ -563,9 +564,9 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
             scope.launch(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(csv) }
-                        ?: error("File tujuan tidak dapat dibuka")
+                        ?: error(t("File tujuan tidak dapat dibuka"))
                 }.onSuccess {
-                    withContext(Dispatchers.Main) { vm.showToast("Matriks CSV tersimpan.") }
+                    withContext(Dispatchers.Main) { vm.showToast(t("Matriks CSV tersimpan.")) }
                 }.onFailure { error ->
                     withContext(Dispatchers.Main) { vm.showToast("Ekspor CSV gagal: ${error.message}") }
                 }
@@ -578,7 +579,7 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
             title = {
                 Column {
                     Text(
-                        text = if (isFlow) "Matriks Flow" else "Matriks Cost",
+                        text = if (isFlow) t("Matriks Flow") else t("Matriks Cost"),
                         fontWeight = FontWeight.Bold
                     )
                     Text(proj.name, style = MaterialTheme.typography.labelSmall, maxLines = 1)
@@ -592,7 +593,7 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                         showPasteDialog = true
                     }
                 ) {
-                    Icon(Icons.Outlined.ContentPaste, contentDescription = "Tempel dari Excel")
+                    Icon(Icons.Outlined.ContentPaste, contentDescription = t("Tempel dari Excel"))
                 }
             }
         )
@@ -623,10 +624,10 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                     Text(
                         text = if (isFlow) {
                             "Satuan: ${proj.flowUnit}. Baca baris sebagai Dari dan kolom sebagai Ke; " +
-                                "arah sebaliknya diisi terpisah. Diagonal terkunci dan diabaikan."
+                                t("arah sebaliknya diisi terpisah. Diagonal terkunci dan diabaikan.")
                         } else {
                             "Satuan: ${proj.costUnit}. Isi biaya per satuan flow per ${proj.distanceUnit}, " +
-                                "bukan OMH total per perjalanan. Diagonal terkunci dan diabaikan."
+                                t("bukan OMH total per perjalanan. Diagonal terkunci dan diabaikan.")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -634,14 +635,14 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                     if (proj.departments.size < 2) {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Tambahkan minimal dua departemen terlebih dahulu. " +
-                                "Setelah itu matriks dapat diisi manual, ditempel dari Excel, atau diimpor dari CSV.",
+                            t("Tambahkan minimal dua departemen terlebih dahulu. ") +
+                                t("Setelah itu matriks dapat diisi manual, ditempel dari Excel, atau diimpor dari CSV."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(Modifier.height(10.dp))
                         TactileButton(
-                            text = "Tambah Departemen",
+                            text = t("Tambah Departemen"),
                             onClick = { vm.navigate(AppScreen.DEPARTMENT_DATA) },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -651,7 +652,7 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                         Column {
                             Row {
-                                MatrixHeaderCell("Dari → Ke")
+                                MatrixHeaderCell(t("Dari → Ke"))
                                 proj.departments.forEach { d -> MatrixHeaderCell(d.code) }
                             }
                             proj.departments.forEachIndexed { r, deptR ->
@@ -702,7 +703,7 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                             enabled = proj.departments.size >= 2,
                             onClick = { csvImportLauncher.launch(arrayOf("text/csv", "text/plain", "text/comma-separated-values")) },
                             modifier = Modifier.weight(1f)
-                        ) { Text("Impor CSV") }
+                        ) { Text(t("Impor CSV")) }
                         TextButton(
                             enabled = proj.departments.size >= 2,
                             onClick = {
@@ -711,12 +712,12 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                                 )
                             },
                             modifier = Modifier.weight(1f)
-                        ) { Text("Ekspor CSV") }
+                        ) { Text(t("Ekspor CSV")) }
                         TextButton(
                             enabled = proj.departments.size >= 2,
                             onClick = { pasteBuffer = ""; showPasteDialog = true },
                             modifier = Modifier.weight(1f)
-                        ) { Text("Tempel Excel") }
+                        ) { Text(t("Tempel Excel")) }
                     }
                 }
             }
@@ -728,12 +729,12 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
         val preview = remember(pasteBuffer, n) { parseMatrixPaste(pasteBuffer, n) }
         AlertDialog(
             onDismissRequest = { showPasteDialog = false },
-            title = { Text("Tempel Matriks dari Excel") },
+            title = { Text(t("Tempel Matriks dari Excel")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "Tempelkan tabel angka ${n}×${n}. Pemisah yang didukung: tab, spasi, atau titik koma. " +
-                            "Diagonal akan dikunci menjadi nol.",
+                            t("Diagonal akan dikunci menjadi nol."),
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedTextField(
@@ -746,12 +747,12 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                         if (preview == null) {
                             Text(
                                 "Pratinjau belum valid: pastikan ada $n baris, tiap baris berisi $n angka " +
-                                    "nol atau positif.",
+                                    t("nol atau positif."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
                         } else {
-                            Text("Pratinjau yang akan diterapkan:", fontWeight = FontWeight.SemiBold,
+                            Text(t("Pratinjau yang akan diterapkan:"), fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.bodySmall)
                             preview.forEachIndexed { r, row ->
                                 Text(
@@ -772,10 +773,10 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
                         preview?.let { vm.applyMatrix(isFlow, it) }
                         showPasteDialog = false
                     }
-                ) { Text("Terapkan") }
+                ) { Text(t("Terapkan")) }
             },
             dismissButton = {
-                TextButton(onClick = { showPasteDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showPasteDialog = false }) { Text(t("Batal")) }
             }
         )
     }
@@ -837,7 +838,7 @@ private fun MatrixHeaderCell(label: String) {
 fun LayoutDesignerScreen(vm: CraftViewModel) {
     val state by vm.uiState.collectAsState()
     val proj = state.activeProject ?: run {
-        NoActiveProjectScreen(vm, "Desain Layout Awal")
+        NoActiveProjectScreen(vm, t("Desain Layout Awal"))
         return
     }
     // Paint selection is per project; switching projects must not retain a
@@ -879,26 +880,26 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                         val previous = undoStack.last()
                         undoStack = undoStack.dropLast(1)
                         redoStack = redoStack + listOf(proj.initialGrid)
-                        vm.replaceGrid(previous, "Perubahan layout diurungkan.")
+                        vm.replaceGrid(previous, t("Perubahan layout diurungkan."))
                     }
-                ) { Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = "Urungkan") }
+                ) { Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = t("Urungkan")) }
                 IconButton(
                     enabled = redoStack.isNotEmpty(),
                     onClick = {
                         val next = redoStack.last()
                         redoStack = redoStack.dropLast(1)
                         undoStack = undoStack + listOf(proj.initialGrid)
-                        vm.replaceGrid(next, "Perubahan layout diulangi.")
+                        vm.replaceGrid(next, t("Perubahan layout diulangi."))
                     }
-                ) { Icon(Icons.AutoMirrored.Outlined.Redo, contentDescription = "Ulangi") }
+                ) { Icon(Icons.AutoMirrored.Outlined.Redo, contentDescription = t("Ulangi")) }
                 IconButton(onClick = { cellDp = (cellDp - 4f).coerceAtLeast(18f) }) {
-                    Icon(Icons.Outlined.ZoomOut, contentDescription = "Perkecil")
+                    Icon(Icons.Outlined.ZoomOut, contentDescription = t("Perkecil"))
                 }
                 IconButton(onClick = { cellDp = (cellDp + 4f).coerceAtMost(56f) }) {
-                    Icon(Icons.Outlined.ZoomIn, contentDescription = "Perbesar")
+                    Icon(Icons.Outlined.ZoomIn, contentDescription = t("Perbesar"))
                 }
                 IconButton(onClick = { showClearConfirm = true }) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = "Kosongkan departemen")
+                    Icon(Icons.Outlined.Refresh, contentDescription = t("Kosongkan departemen"))
                 }
             }
         )
@@ -915,23 +916,23 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     if (proj.departments.isEmpty()) {
-                        Text("Belum ada departemen", fontWeight = FontWeight.Bold)
+                        Text(t("Belum ada departemen"), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Tambahkan departemen pada menu Data terlebih dahulu. " +
-                                "Grid ini masih kosong dan belum dapat dioptimasi.",
+                            t("Tambahkan departemen pada menu Data terlebih dahulu. ") +
+                                t("Grid ini masih kosong dan belum dapat dioptimasi."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(Modifier.height(10.dp))
                         TactileButton(
-                            text = "Tambah Departemen",
+                            text = t("Tambah Departemen"),
                             onClick = { vm.navigate(AppScreen.DEPARTMENT_DATA) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(14.dp))
                     }
-                    Text("Pilih mode cat, lalu ketuk atau seret pada grid:", fontWeight = FontWeight.Bold)
+                    Text(t("Pilih mode cat, lalu ketuk atau seret pada grid:"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -964,16 +965,16 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
 
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Dummy (0) adalah ruang kosong yang boleh dipertukarkan. " +
-                            "Terblokir (-1) adalah area tetap seperti kolom/toilet/gang tetap. " +
-                            "Departemen tetap (fixed) tidak berpindah saat simulasi.",
+                        text = t("Dummy (0) adalah ruang kosong yang boleh dipertukarkan. ") +
+                            t("Terblokir (-1) adalah area tetap seperti kolom/toilet/gang tetap. ") +
+                            t("Departemen tetap (fixed) tidak berpindah saat simulasi."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Notasi Grid: Huruf = Departemen | · = Dummy (0) | " +
-                            " × = Terblokir (-1) | ♦ = Tetap | ! = Error",
+                        text = t("Notasi Grid: Huruf = Departemen | · = Dummy (0) | ") +
+                            t(" × = Terblokir (-1) | ♦ = Tetap | ! = Error"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -984,24 +985,24 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                         }) {
                             Icon(Icons.Outlined.FitScreen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Pas Layar")
+                            Text(t("Pas Layar"))
                         }
                         TextButton(onClick = { showClearConfirm = true }) {
                             Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Kosongkan")
+                            Text(t("Kosongkan"))
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = !rectangleMode, onClick = { rectangleMode = false },
-                            label = { Text("Cat Seret") })
+                            label = { Text(t("Cat Seret")) })
                         FilterChip(selected = rectangleMode, onClick = { rectangleMode = true },
-                            label = { Text("Isi Persegi Panjang") })
+                            label = { Text(t("Isi Persegi Panjang")) })
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = if (validation.isValid) {
-                            "Validasi layout: siap disimulasikan" +
+                            t("Validasi layout: siap disimulasikan") +
                                 if (validation.warnings.isEmpty()) "." else " dengan ${validation.warnings.size} peringatan."
                         } else {
                             "Validasi layout: ${validation.errors.size} error harus diperbaiki sebelum simulasi."
@@ -1163,14 +1164,14 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                     Spacer(Modifier.height(14.dp))
                     if (!validation.isValid) {
                         Text(
-                            "Perbaiki masalah di atas dulu; tombol optimasi aktif setelah layout valid.",
+                            t("Perbaiki masalah di atas dulu; tombol optimasi aktif setelah layout valid."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(Modifier.height(8.dp))
                     }
                     TactileButton(
-                        text = "Lanjut ke Pengaturan Optimasi",
+                        text = t("Lanjut ke Pengaturan Optimasi"),
                         enabled = validation.isValid,
                         onClick = { vm.navigate(AppScreen.OPTIMIZATION_SETUP) },
                         modifier = Modifier.fillMaxWidth()
@@ -1183,10 +1184,10 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("Kosongkan Layout?") },
+            title = { Text(t("Kosongkan Layout?")) },
             text = {
-                Text("Semua sel departemen menjadi dummy. Sel terblokir tetap dipertahankan. " +
-                    "Perubahan ini masih bisa diurungkan dengan tombol Urungkan.")
+                Text(t("Semua sel departemen menjadi dummy. Sel terblokir tetap dipertahankan. ") +
+                    t("Perubahan ini masih bisa diurungkan dengan tombol Urungkan."))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -1194,10 +1195,10 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                     redoStack = emptyList()
                     showClearConfirm = false
                     vm.clearGrid()
-                }) { Text("Kosongkan", color = MaterialTheme.colorScheme.error) }
+                }) { Text(t("Kosongkan"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) { Text("Batal") }
+                TextButton(onClick = { showClearConfirm = false }) { Text(t("Batal")) }
             }
         )
     }

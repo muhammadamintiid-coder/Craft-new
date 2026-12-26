@@ -63,6 +63,7 @@ import com.muhammadamin.craft.ui.components.AnimatedCraftLogo
 import com.muhammadamin.craft.ui.components.TactileButton
 import com.muhammadamin.craft.ui.i18n.AppLanguage
 import com.muhammadamin.craft.ui.i18n.splashStatusText
+import com.muhammadamin.craft.ui.i18n.t
 import com.muhammadamin.craft.ui.i18n.tr
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
@@ -146,19 +147,19 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "IDENTITAS AWAL",
+            text = t("IDENTITAS AWAL"),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Identitas Pengguna",
+            text = t("Identitas Pengguna"),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Lengkapi nama, institusi, dan NIM satu kali. Data ini tersimpan lokal dan dicetak pada sampul laporan PDF Anda.",
+            text = t("Lengkapi nama, institusi, dan NIM satu kali. Data ini tersimpan lokal dan dicetak pada sampul laporan PDF Anda."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -172,8 +173,8 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
                 OutlinedTextField(
                     value = fullName,
                     onValueChange = { fullName = it },
-                    label = { Text("Nama Lengkap *") },
-                    placeholder = { Text("Contoh: Muhammad Amin") },
+                    label = { Text(t("Nama Lengkap *")) },
+                    placeholder = { Text(t("Contoh: Muhammad Amin")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -181,8 +182,8 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
                 OutlinedTextField(
                     value = institution,
                     onValueChange = { institution = it },
-                    label = { Text("Institusi / Universitas *") },
-                    placeholder = { Text("Contoh: Institut Teknologi dan Bisnis Riau Pesisir") },
+                    label = { Text(t("Institusi / Universitas *")) },
+                    placeholder = { Text(t("Contoh: Institut Teknologi dan Bisnis Riau Pesisir")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -190,14 +191,14 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
                 OutlinedTextField(
                     value = nim,
                     onValueChange = { nim = it },
-                    label = { Text("NIM / Nomor Induk *") },
-                    placeholder = { Text("Masukkan NIM Anda") },
+                    label = { Text(t("NIM / Nomor Induk *")) },
+                    placeholder = { Text(t("Masukkan NIM Anda")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(18.dp))
                 TactileButton(
-                    text = "Simpan & Masuk Beranda",
+                    text = t("Simpan & Masuk Beranda"),
                     enabled = isValid,
                     onClick = { onSave(fullName, institution, nim) },
                     modifier = Modifier.fillMaxWidth()
@@ -222,7 +223,7 @@ fun DashboardScreen(vm: CraftViewModel) {
             scope.launch(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: error("File impor tidak dapat dibuka")
+                        ?: error(t("File impor tidak dapat dibuka"))
                 }.onSuccess { text -> withContext(Dispatchers.Main) { vm.importProjectsJson(text) } }
                     .onFailure { error ->
                         withContext(Dispatchers.Main) { vm.showToast("Impor gagal: ${error.message}") }
@@ -237,7 +238,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                 Column {
                     Text("CRAFT", fontWeight = FontWeight.Bold)
                     Text("Computerized Relative Allocation of Facilities Technique", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                 }
             },
             actions = {
@@ -257,7 +258,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(tr(language, "Belum ada proyek", "No projects yet", "Belum ada projek"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
-                        Text("Mulai dengan proyek kosong dan isi data Anda sendiri, muat contoh perhitungan, atau impor proyek yang sudah pernah diekspor.",
+                        Text(t("Mulai dengan proyek kosong dan isi data Anda sendiri, muat contoh perhitungan, atau impor proyek yang sudah pernah diekspor."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(12.dp))
                         TactileButton(text = tr(language, "Buat Proyek Baru", "Create New Project", "Cipta Projek Baharu"), onClick = { vm.navigate(AppScreen.NEW_PROJECT) },
@@ -312,7 +313,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = if (validation.isValid) {
-                                "✓ Siap dioptimasi" + if (validation.warnings.isEmpty()) "" else
+                                t("✓ Siap dioptimasi") + if (validation.warnings.isEmpty()) "" else
                                     " dengan ${validation.warnings.size} peringatan"
                             } else {
                                 "Perlu diperbaiki: ${validation.errors.size} masalah validasi"
@@ -334,9 +335,9 @@ fun DashboardScreen(vm: CraftViewModel) {
                                         fontWeight = FontWeight.Bold)
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
-                                    Text(if (result?.isCancelled == true) "Hasil sementara" else "Hasil terakhir",
+                                    Text(if (result?.isCancelled == true) t("Hasil sementara") else t("Hasil terakhir"),
                                         style = MaterialTheme.typography.labelSmall)
-                                    Text(finalCost?.let { moneyFmt.format(it) } ?: "Belum ada",
+                                    Text(finalCost?.let { moneyFmt.format(it) } ?: t("Belum ada"),
                                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
@@ -344,10 +345,10 @@ fun DashboardScreen(vm: CraftViewModel) {
                         Spacer(Modifier.height(12.dp))
                         TactileButton(
                             text = when {
-                                !dataReady -> "Lengkapi Data"
-                                !validation.isValid -> "Perbaiki Layout"
-                                result != null -> "Lihat Hasil Optimasi"
-                                else -> "Siapkan Optimasi CRAFT"
+                                !dataReady -> t("Lengkapi Data")
+                                !validation.isValid -> t("Perbaiki Layout")
+                                result != null -> t("Lihat Hasil Optimasi")
+                                else -> t("Siapkan Optimasi CRAFT")
                             },
                             onClick = {
                                 vm.navigate(when {
@@ -382,7 +383,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                                 ) {
                                     Text(if (done) "✓" else "${index + 1}", fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary)
-                                    Text(label, style = MaterialTheme.typography.labelSmall,
+                                    Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
                                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal)
                                 }
                             }
@@ -433,12 +434,12 @@ fun DashboardScreen(vm: CraftViewModel) {
                                     fmt.format(Date(proj.updatedAt)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(if (projValidation.isValid) "✓ Siap dioptimasi" else "Perlu diperbaiki",
+                                Text(if (projValidation.isValid) t("✓ Siap dioptimasi") else t("Perlu diperbaiki"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (projValidation.isValid) MaterialTheme.colorScheme.secondary
                                     else MaterialTheme.colorScheme.error)
                                 Text(
-                                    if (proj.id == active?.id) "Aktif" else "Ketuk untuk membuka",
+                                    if (proj.id == active?.id) t("Aktif") else t("Ketuk untuk membuka"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -466,12 +467,12 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
             title = { Text(tr(state.preferences.language, "Semua Proyek", "All Projects", "Semua Projek"), fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = { vm.navigate(AppScreen.DASHBOARD) }) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Kembali")
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = t("Kembali"))
                 }
             },
             actions = {
                 IconButton(onClick = { vm.navigate(AppScreen.NEW_PROJECT) }) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Proyek Baru")
+                    Icon(Icons.Outlined.Add, contentDescription = t("Proyek Baru"))
                 }
             }
         )
@@ -512,7 +513,7 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
                             )
                             if (isSelected) {
                                 Text(
-                                    text = "AKTIF",
+                                    text = t("AKTIF"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -528,7 +529,7 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TactileButton(
-                                text = "Buka",
+                                text = t("Buka"),
                                 onClick = {
                                     vm.selectProject(proj)
                                     vm.navigate(AppScreen.DASHBOARD)
@@ -536,16 +537,16 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(onClick = { vm.duplicateProject(proj) }) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = "Gandakan")
+                                Icon(Icons.Outlined.ContentCopy, contentDescription = t("Gandakan"))
                             }
                             IconButton(onClick = {
                                 projectToRename = proj
                                 renameInput = proj.name
                             }) {
-                                Icon(Icons.Outlined.Edit, contentDescription = "Ubah Nama")
+                                Icon(Icons.Outlined.Edit, contentDescription = t("Ubah Nama"))
                             }
                             IconButton(onClick = { projectToDelete = proj }) {
-                                Icon(Icons.Outlined.Delete, contentDescription = "Hapus")
+                                Icon(Icons.Outlined.Delete, contentDescription = t("Hapus"))
                             }
                         }
                     }
@@ -557,7 +558,7 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
     projectToRename?.let { target ->
         AlertDialog(
             onDismissRequest = { projectToRename = null },
-            title = { Text("Ubah Nama Proyek") },
+            title = { Text(t("Ubah Nama Proyek")) },
             text = {
                 OutlinedTextField(
                     value = renameInput,
@@ -570,10 +571,10 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
                 TextButton(onClick = {
                     vm.renameProject(target, renameInput)
                     projectToRename = null
-                }) { Text("Simpan") }
+                }) { Text(t("Simpan")) }
             },
             dismissButton = {
-                TextButton(onClick = { projectToRename = null }) { Text("Batal") }
+                TextButton(onClick = { projectToRename = null }) { Text(t("Batal")) }
             }
         )
     }
@@ -581,16 +582,16 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
     projectToDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { projectToDelete = null },
-            title = { Text("Hapus Proyek?") },
+            title = { Text(t("Hapus Proyek?")) },
             text = { Text("Proyek '${target.name}' akan dihapus permanen dari penyimpanan lokal.") },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteProject(target.id)
                     projectToDelete = null
-                }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
+                }) { Text(t("Hapus"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { projectToDelete = null }) { Text("Batal") }
+                TextButton(onClick = { projectToDelete = null }) { Text(t("Batal")) }
             }
         )
     }
@@ -618,7 +619,7 @@ fun NewProjectScreen(vm: CraftViewModel) {
             title = { Text(tr(state.preferences.language, "Proyek Baru", "New Project", "Projek Baharu"), fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = { vm.navigate(AppScreen.DASHBOARD) }) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Kembali")
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = t("Kembali"))
                 }
             }
         )
@@ -635,8 +636,8 @@ fun NewProjectScreen(vm: CraftViewModel) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        "Isi parameter proyek secara manual. Departemen, matriks, " +
-                            "dan layout akan Anda masukkan sendiri pada langkah berikutnya.",
+                        t("Isi parameter proyek secara manual. Departemen, matriks, ") +
+                            t("dan layout akan Anda masukkan sendiri pada langkah berikutnya."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -644,8 +645,8 @@ fun NewProjectScreen(vm: CraftViewModel) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Nama Proyek *") },
-                        placeholder = { Text("Nama proyek Anda") },
+                        label = { Text(t("Nama Proyek *")) },
+                        placeholder = { Text(t("Nama proyek Anda")) },
                         isError = visibleError(name, form.errors.name) != null,
                         supportingText = visibleError(name, form.errors.name)?.let { error ->
                             { Text(error) }
@@ -657,19 +658,19 @@ fun NewProjectScreen(vm: CraftViewModel) {
                     OutlinedTextField(
                         value = desc,
                         onValueChange = { desc = it },
-                        label = { Text("Deskripsi (opsional)") },
-                        placeholder = { Text("Keterangan singkat proyek") },
+                        label = { Text(t("Deskripsi (opsional)")) },
+                        placeholder = { Text(t("Keterangan singkat proyek")) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(14.dp))
-                    Text("Ukuran Grid", fontWeight = FontWeight.SemiBold)
+                    Text(t("Ukuran Grid"), fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(
                             value = rowsText,
                             onValueChange = { rowsText = it },
-                            label = { Text("Baris *") },
-                            placeholder = { Text("Jumlah baris") },
+                            label = { Text(t("Baris *")) },
+                            placeholder = { Text(t("Jumlah baris")) },
                             isError = visibleError(rowsText, form.errors.rows) != null,
                             supportingText = visibleError(rowsText, form.errors.rows)?.let { error ->
                                 { Text(error) }
@@ -681,8 +682,8 @@ fun NewProjectScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = colsText,
                             onValueChange = { colsText = it },
-                            label = { Text("Kolom *") },
-                            placeholder = { Text("Jumlah kolom") },
+                            label = { Text(t("Kolom *")) },
+                            placeholder = { Text(t("Jumlah kolom")) },
                             isError = visibleError(colsText, form.errors.cols) != null,
                             supportingText = visibleError(colsText, form.errors.cols)?.let { error ->
                                 { Text(error) }
@@ -693,19 +694,19 @@ fun NewProjectScreen(vm: CraftViewModel) {
                         )
                     }
                     Text(
-                        "Baris dan kolom masing-masing 1–30.",
+                        t("Baris dan kolom masing-masing 1–30."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
-                    Text("Ukuran Sel", fontWeight = FontWeight.SemiBold)
+                    Text(t("Ukuran Sel"), fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(
                             value = cwText,
                             onValueChange = { cwText = it },
-                            label = { Text("Lebar Sel (cw) *") },
-                            placeholder = { Text("Lebar satu sel") },
+                            label = { Text(t("Lebar Sel (cw) *")) },
+                            placeholder = { Text(t("Lebar satu sel")) },
                             isError = visibleError(cwText, form.errors.cellWidth) != null,
                             supportingText = visibleError(cwText, form.errors.cellWidth)?.let { error ->
                                 { Text(error) }
@@ -717,8 +718,8 @@ fun NewProjectScreen(vm: CraftViewModel) {
                         OutlinedTextField(
                             value = chText,
                             onValueChange = { chText = it },
-                            label = { Text("Tinggi Sel (ch) *") },
-                            placeholder = { Text("Tinggi satu sel") },
+                            label = { Text(t("Tinggi Sel (ch) *")) },
+                            placeholder = { Text(t("Tinggi satu sel")) },
                             isError = visibleError(chText, form.errors.cellHeight) != null,
                             supportingText = visibleError(chText, form.errors.cellHeight)?.let { error ->
                                 { Text(error) }
@@ -729,7 +730,7 @@ fun NewProjectScreen(vm: CraftViewModel) {
                         )
                     }
                     Text(
-                        "Satuan ukuran sel mengikuti preferensi jarak: " +
+                        t("Satuan ukuran sel mengikuti preferensi jarak: ") +
                             "${state.preferences.defaultDistanceUnit}. Gunakan angka lebih besar dari nol.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -737,7 +738,7 @@ fun NewProjectScreen(vm: CraftViewModel) {
 
                     Spacer(Modifier.height(18.dp))
                     TactileButton(
-                        text = "Buat Proyek",
+                        text = t("Buat Proyek"),
                         onClick = {
                             attemptedSubmit = true
                             if (form.errors.isValid) {

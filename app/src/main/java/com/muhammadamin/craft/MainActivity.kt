@@ -26,6 +26,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.muhammadamin.craft.ui.screens.DashboardScreen
 import com.muhammadamin.craft.ui.screens.DepartmentDataScreen
@@ -41,6 +44,8 @@ import com.muhammadamin.craft.ui.screens.SetupScreen
 import com.muhammadamin.craft.ui.screens.SimulationEngineScreen
 import com.muhammadamin.craft.ui.screens.SplashScreen
 import com.muhammadamin.craft.ui.i18n.tr
+import com.muhammadamin.craft.ui.i18n.AppLanguageState
+import com.muhammadamin.craft.ui.i18n.t
 import com.muhammadamin.craft.ui.theme.CraftTheme
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
@@ -53,7 +58,7 @@ class MainActivity : ComponentActivity() {
             val vm: CraftViewModel = viewModel()
             val state by vm.uiState.collectAsState()
 
-            CraftTheme(darkTheme = state.darkTheme) {
+            CraftTheme(darkTheme = false) {
                 CraftAppRoot(vm = vm)
             }
         }
@@ -67,12 +72,13 @@ fun CraftAppRoot(vm: CraftViewModel) {
 
     LaunchedEffect(state.toastMessage) {
         state.toastMessage?.let {
-            snackbarHostState.showSnackbar(it)
+            snackbarHostState.showSnackbar(t(it))
             vm.clearToast()
         }
     }
 
     val language = state.preferences.language
+    AppLanguageState.current = language
     val showBottomBar = state.currentScreen !in setOf(AppScreen.SPLASH, AppScreen.SETUP)
 
     Scaffold(
@@ -84,7 +90,7 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         selected = state.currentScreen == AppScreen.DASHBOARD,
                         onClick = { vm.navigate(AppScreen.DASHBOARD) },
                         icon = { Icon(Icons.Outlined.Home, contentDescription = tr(language, "Beranda", "Home", "Laman Utama")) },
-                        label = { Text(tr(language, "Beranda", "Home", "Laman Utama")) }
+                        label = { Text(tr(language, "Beranda", "Home", "Laman Utama"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         selected = state.currentScreen in setOf(
@@ -94,13 +100,13 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         ),
                         onClick = { vm.navigate(AppScreen.DEPARTMENT_DATA) },
                         icon = { Icon(Icons.Outlined.TableChart, contentDescription = tr(language, "Data", "Data", "Data")) },
-                        label = { Text(tr(language, "Data", "Data", "Data")) }
+                        label = { Text(tr(language, "Data", "Data", "Data"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         selected = state.currentScreen == AppScreen.LAYOUT_DESIGNER,
                         onClick = { vm.navigate(AppScreen.LAYOUT_DESIGNER) },
                         icon = { Icon(Icons.Outlined.GridView, contentDescription = tr(language, "Layout", "Layout", "Susun Atur")) },
-                        label = { Text(tr(language, "Layout", "Layout", "Susun Atur")) }
+                        label = { Text(tr(language, "Layout", "Layout", "Susun Atur"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         selected = state.currentScreen in setOf(
@@ -110,13 +116,13 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         ),
                         onClick = { vm.navigate(AppScreen.OPTIMIZATION_SETUP) },
                         icon = { Icon(Icons.Outlined.Analytics, contentDescription = tr(language, "Optimasi", "Optimise", "Pengoptimuman")) },
-                        label = { Text(tr(language, "Optimasi", "Optimise", "Pengoptimuman")) }
+                        label = { Text(tr(language, "Optimasi", "Optimise", "Pengoptimuman"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         selected = state.currentScreen == AppScreen.REPORT_CENTER,
                         onClick = { vm.navigate(AppScreen.REPORT_CENTER) },
                         icon = { Icon(Icons.Outlined.Description, contentDescription = tr(language, "Laporan", "Report", "Laporan")) },
-                        label = { Text(tr(language, "Laporan", "Report", "Laporan")) }
+                        label = { Text(tr(language, "Laporan", "Report", "Laporan"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                 }
             }
