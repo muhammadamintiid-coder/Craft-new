@@ -298,7 +298,7 @@ object PdfReportGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         private val sectionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#1D4ED8")
+            color = Color.parseColor("#0F172A")
             textSize = 11.5f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
@@ -322,7 +322,7 @@ object PdfReportGenerator {
             style = Paint.Style.STROKE
         }
         private val fillHeaderPaint = Paint().apply {
-            color = Color.parseColor("#EFF6FF")
+            color = Color.parseColor("#F1F5F9")
             style = Paint.Style.FILL
         }
 
@@ -338,9 +338,12 @@ object PdfReportGenerator {
             currentPage = page
             canvas = page.canvas
 
-            val leftHeader = "CRAFT — Sistem Optimasi Tata Letak Fasilitas"
-            val leftHeaderWidth = smallPaint.measureText(leftHeader)
-            canvas?.drawText(leftHeader, MARGIN_L, 28f, smallPaint)
+            // Logo aplikasi lama (4 blok) di atas setiap halaman.
+            drawCraftLogo(MARGIN_L, 12f, 20f)
+            val leftHeader = "CRAFT — Computerized Relative Allocation of Facilities Technique"
+            val headerTextX = MARGIN_L + 28f
+            val leftHeaderWidth = 28f + smallPaint.measureText(leftHeader)
+            canvas?.drawText(leftHeader, headerTextX, 28f, smallPaint)
             // Reserve the left title plus a gap; ellipsize the project name to
             // the measured space that remains instead of truncating by count.
             val rightHeaderWidth = (CONTENT_W - leftHeaderWidth - 18f).coerceAtLeast(60f)
@@ -357,13 +360,36 @@ object PdfReportGenerator {
             val pw = smallPaint.measureText(pageLabel)
             val footerLeftWidth = (CONTENT_W - pw - 18f).coerceAtLeast(60f)
             val footerLeft = PdfTextLayout.ellipsize(
-                "Dikembangkan oleh Muhammad Amin",
+                "Licensed by Muhammad Amin",
                 footerLeftWidth
             ) { smallPaint.measureText(it) }
             canvas?.drawText(footerLeft, MARGIN_L, footerY, smallPaint)
             canvas?.drawText(pageLabel, PAGE_WIDTH - MARGIN_R - pw, footerY, smallPaint)
 
             y = MARGIN_T
+        }
+
+        private fun drawCraftLogo(x: Float, y: Float, size: Float) {
+            val gap = size * 0.07f
+            val half = (size - gap) / 2f
+            val radius = size * 0.11f
+            val colours = listOf("#2563EB", "#14B8A6", "#EA580C", "#38BDF8")
+            val positions = listOf(
+                x to y,
+                (x + half + gap) to y,
+                x to (y + half + gap),
+                (x + half + gap) to (y + half + gap)
+            )
+            positions.forEachIndexed { index, (left, top) ->
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.parseColor(colours[index])
+                    style = Paint.Style.FILL
+                }
+                canvas?.drawRoundRect(
+                    RectF(left, top, left + half, top + half),
+                    radius, radius, paint
+                )
+            }
         }
 
         private fun ensureSpace(neededHeight: Float) {

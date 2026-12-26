@@ -1,6 +1,9 @@
 package com.muhammadamin.craft.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -17,13 +20,13 @@ private val LightColors = lightColorScheme(
     onSecondaryContainer = Color(0xFF134E4A),
     tertiary = Color(0xFFEA580C),
     onTertiary = Color(0xFFFFFFFF),
-    background = Color(0xFFEEF4FB),
+    background = Color(0xFFF5F7F9),
     onBackground = Color(0xFF0F172A),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFE2E8F0),
+    surfaceVariant = Color(0xFFE9EEF3),
     onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFFCBD5E1)
+    outline = Color(0xFFB9C4D0)
 )
 
 private val DarkColors = darkColorScheme(
@@ -53,6 +56,13 @@ fun CraftTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
+        shapes = Shapes(
+            extraSmall = RoundedCornerShape(4.dp),
+            small = RoundedCornerShape(6.dp),
+            medium = RoundedCornerShape(8.dp),
+            large = RoundedCornerShape(8.dp),
+            extraLarge = RoundedCornerShape(8.dp)
+        ),
         content = content
     )
 }

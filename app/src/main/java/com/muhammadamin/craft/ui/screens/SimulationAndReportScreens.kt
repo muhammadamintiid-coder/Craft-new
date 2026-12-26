@@ -47,6 +47,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,6 +81,8 @@ import com.muhammadamin.craft.model.OptimizationSettings
 import com.muhammadamin.craft.model.ReportType
 import com.muhammadamin.craft.model.SavedReport
 import com.muhammadamin.craft.ui.components.TactileButton
+import com.muhammadamin.craft.ui.i18n.AppLanguage
+import com.muhammadamin.craft.ui.i18n.tr
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
 import com.muhammadamin.craft.viewmodel.SimulationStatus
@@ -103,7 +106,7 @@ private fun NoActiveProjectScreen(vm: CraftViewModel, title: String) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -218,7 +221,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
         TopAppBar(
             title = {
                 Column {
-                    Text("Pengaturan Optimasi", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Pengaturan Optimasi", "Optimisation Settings", "Tetapan Pengoptimuman"), fontWeight = FontWeight.Bold)
                     Text("Algoritma CRAFT • ${proj.name}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
@@ -233,7 +236,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Ringkasan Kesiapan", fontWeight = FontWeight.Bold)
@@ -540,7 +543,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Titik Tetap Eksternal", fontWeight = FontWeight.Bold)
@@ -619,7 +622,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -652,7 +655,7 @@ fun OptimizationSetupScreen(vm: CraftViewModel) {
             if (proj.departments.size < 2) {
                 OutlinedButton(
                     onClick = { vm.navigate(AppScreen.DEPARTMENT_DATA) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Tambah Departemen Dulu") }
             }
@@ -898,7 +901,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
         TopAppBar(
             title = {
                 Column {
-                    Text("Optimasi CRAFT", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Optimasi CRAFT", "CRAFT Optimisation", "Pengoptimuman CRAFT"), fontWeight = FontWeight.Bold)
                     Text(
                         text = when {
                             state.isCancelRequested -> "Status: Membatalkan..."
@@ -925,7 +928,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -972,7 +975,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
                             )
                             OutlinedButton(
                                 onClick = { showCancelConfirm = true },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Outlined.Cancel, contentDescription = null)
@@ -993,7 +996,7 @@ fun SimulationEngineScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Riwayat Iterasi", fontWeight = FontWeight.Bold)
@@ -1086,7 +1089,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Hasil & Analisis", fontWeight = FontWeight.Bold) }
+            title = { Text(tr(state.preferences.language, "Hasil & Analisis", "Results & Analysis", "Keputusan & Analisis"), fontWeight = FontWeight.Bold) }
         )
 
         if (result == null) {
@@ -1112,7 +1115,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Perbandingan Biaya Material Handling", fontWeight = FontWeight.Bold)
@@ -1224,7 +1227,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
             if (result.alternatives.isNotEmpty()) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("Alternatif Terbaik Unik", fontWeight = FontWeight.Bold)
@@ -1298,7 +1301,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Geometri Departemen Awal → Akhir", fontWeight = FontWeight.Bold)
@@ -1349,7 +1352,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Riwayat Pertukaran Departemen", fontWeight = FontWeight.Bold)
@@ -1378,7 +1381,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Perbandingan Tata Letak", fontWeight = FontWeight.Bold)
@@ -1411,7 +1414,7 @@ fun ResultsAnalysisScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Cetak PDF Hasil Optimasi (A4)", fontWeight = FontWeight.Bold)
@@ -1639,7 +1642,7 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                 !profile?.institution.isNullOrBlank() && !profile?.nim.isNullOrBlank()
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Buat Laporan", fontWeight = FontWeight.Bold)
@@ -1687,7 +1690,7 @@ fun ReportCenterScreen(vm: CraftViewModel) {
                                     }
                                 )
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(when { activeProject == null -> "Pilih atau Buat Proyek"; identityReady -> "Jalankan Optimasi Dulu"; else -> "Lengkapi Profil Laporan" })
@@ -1713,7 +1716,7 @@ fun ReportCenterScreen(vm: CraftViewModel) {
             if (filteredReports.isEmpty()) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(if (state.savedReports.isEmpty()) "Belum ada arsip laporan PDF." else "Tidak ada arsip yang cocok.", fontWeight = FontWeight.Bold)
@@ -1729,7 +1732,7 @@ fun ReportCenterScreen(vm: CraftViewModel) {
             filteredReports.forEach { report ->
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(report.reportType.displayName, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -1864,7 +1867,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Pengaturan & Profil", fontWeight = FontWeight.Bold) }
+            title = { Text(tr(state.preferences.language, "Pengaturan & Profil", "Settings & Profile", "Tetapan & Profil"), fontWeight = FontWeight.Bold) }
         )
 
         Column(
@@ -1876,10 +1879,10 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Profil Laporan", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Profil Laporan", "Report Profile", "Profil Laporan"), fontWeight = FontWeight.Bold)
                     Text(
                         text = "Perubahan hanya berlaku untuk laporan baru; laporan terdahulu tetap menyimpan identitas saat dibuat.",
                         style = MaterialTheme.typography.bodySmall,
@@ -1937,10 +1940,10 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Tampilan", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Tampilan", "Appearance", "Paparan"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1955,10 +1958,52 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Preferensi Perhitungan & Tampilan", fontWeight = FontWeight.Bold)
+                    Text(
+                        tr(state.preferences.language, "Bahasa / Language", "Language", "Bahasa"),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        tr(
+                            state.preferences.language,
+                            "Bahasa aplikasi langsung berlaku pada menu dan layar utama.",
+                            "The app language applies immediately to the menus and main screens.",
+                            "Bahasa aplikasi terus berkuat kuasa pada menu dan skrin utama."
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AppLanguage.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = state.preferences.language == option,
+                                onClick = { vm.setLanguage(option) }
+                            )
+                            Column {
+                                Text(option.displayName, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    option.nativeName,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(tr(state.preferences.language, "Preferensi Perhitungan & Tampilan", "Calculation & Display Preferences", "Keutamaan Pengiraan & Paparan"), fontWeight = FontWeight.Bold)
                     Text(
                         "Satuan dan aspek rasio menjadi nilai awal untuk proyek kosong baru.",
                         style = MaterialTheme.typography.bodySmall,
@@ -2016,7 +2061,8 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                                 defaultCostUnit = prefCost,
                                 defaultMaxAspectRatio = if (prefAspectEnabled) parsedPrefAspect else null,
                                 showLayoutLabels = prefLabels,
-                                showCentroids = prefCentroids
+                                showCentroids = prefCentroids,
+                                language = state.preferences.language
                             ))
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -2026,7 +2072,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Data", fontWeight = FontWeight.Bold)
@@ -2070,10 +2116,10 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Bantuan & Metode", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Bantuan & Metode", "Help & Method", "Bantuan & Kaedah"), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "Biaya total = biaya antar-departemen + biaya titik tetap eksternal. " +
@@ -2111,10 +2157,10 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Laporkan Bug & Masukan", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Laporkan Bug & Masukan", "Report a Bug & Feedback", "Laporkan Pepijat & Maklum Balas"), fontWeight = FontWeight.Bold)
                     Text(
                         text = "Mengalami kendala? atau punya masukan? segera lapor ke kami untuk perbaikan aplikasi yang lebih baik! ",
                         style = MaterialTheme.typography.bodySmall,
@@ -2135,7 +2181,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(

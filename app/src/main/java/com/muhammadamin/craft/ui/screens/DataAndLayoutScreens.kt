@@ -70,6 +70,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.muhammadamin.craft.engine.CraftEngine
 import com.muhammadamin.craft.ui.components.TactileButton
+import com.muhammadamin.craft.ui.i18n.AppLanguage
+import com.muhammadamin.craft.ui.i18n.tr
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
 import kotlinx.coroutines.Dispatchers
@@ -116,7 +118,7 @@ private fun NoActiveProjectScreen(vm: CraftViewModel, title: String) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -162,7 +164,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
         TopAppBar(
             title = {
                 Column {
-                    Text("Data Departemen", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Data Departemen", "Department Data", "Data Jabatan"), fontWeight = FontWeight.Bold)
                     Text(proj.name, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
@@ -183,7 +185,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
             if (proj.departments.isEmpty()) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text("Mulai dari departemen pertama", fontWeight = FontWeight.Bold)
@@ -199,7 +201,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
             }
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("Ringkasan Luas", fontWeight = FontWeight.Bold)
@@ -226,7 +228,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("Tambah Departemen Baru (Maks. 15)", fontWeight = FontWeight.Bold)
@@ -307,7 +309,7 @@ fun DepartmentDataScreen(vm: CraftViewModel) {
                 val placementReady = actualCells == dept.areaCells && contiguous
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -607,7 +609,7 @@ fun MatrixEditorScreen(vm: CraftViewModel, isFlow: Boolean) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
@@ -866,7 +868,7 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
         TopAppBar(
             title = {
                 Column {
-                    Text("Desain Layout Awal", fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Desain Layout Awal", "Initial Layout Design", "Reka Bentuk Susun Atur Awal"), fontWeight = FontWeight.Bold)
                     Text("Grid ${proj.rows}×${proj.cols} • sel ${proj.cellWidth}×${proj.cellHeight} ${proj.distanceUnit}", style = MaterialTheme.typography.labelSmall)
                 }
             },
@@ -909,7 +911,7 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     if (proj.departments.isEmpty()) {

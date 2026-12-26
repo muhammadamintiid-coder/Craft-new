@@ -26,6 +26,7 @@ import com.muhammadamin.craft.model.SimulationResult
 import com.muhammadamin.craft.model.UserProfile
 import com.muhammadamin.craft.pdf.PdfPrintAdapter
 import com.muhammadamin.craft.pdf.PdfReportGenerator
+import com.muhammadamin.craft.ui.i18n.AppLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -69,7 +70,8 @@ data class UiPreferences(
     val defaultCostUnit: String = "Rp/(perjalanan·m)",
     val defaultMaxAspectRatio: Double? = 4.0,
     val showLayoutLabels: Boolean = true,
-    val showCentroids: Boolean = false
+    val showCentroids: Boolean = false,
+    val language: AppLanguage = AppLanguage.INDONESIA
 )
 
 data class CraftUiState(
@@ -124,7 +126,8 @@ class CraftViewModel(application: Application) : AndroidViewModel(application) {
             preferenceStore.getFloat("aspect_ratio", 4.0f).toDouble()
         } else null,
         showLayoutLabels = preferenceStore.getBoolean("show_labels", true),
-        showCentroids = preferenceStore.getBoolean("show_centroids", false)
+        showCentroids = preferenceStore.getBoolean("show_centroids", false),
+        language = AppLanguage.fromCode(preferenceStore.getString("app_language", "id"))
     )
 
     fun savePreferences(preferences: UiPreferences) {
@@ -143,8 +146,14 @@ class CraftViewModel(application: Application) : AndroidViewModel(application) {
             .putFloat("aspect_ratio", (clean.defaultMaxAspectRatio ?: 4.0).toFloat())
             .putBoolean("show_labels", clean.showLayoutLabels)
             .putBoolean("show_centroids", clean.showCentroids)
+            .putString("app_language", clean.language.code)
             .apply()
         _uiState.update { it.copy(preferences = clean, toastMessage = "Preferensi tersimpan.") }
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        preferenceStore.edit().putString("app_language", language.code).apply()
+        _uiState.update { it.copy(preferences = it.preferences.copy(language = language)) }
     }
 
     fun exportActiveProjectJson(): String? =

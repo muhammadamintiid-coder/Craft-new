@@ -61,6 +61,9 @@ import com.muhammadamin.craft.model.CraftProject
 import com.muhammadamin.craft.model.NewProjectFactory
 import com.muhammadamin.craft.ui.components.AnimatedCraftLogo
 import com.muhammadamin.craft.ui.components.TactileButton
+import com.muhammadamin.craft.ui.i18n.AppLanguage
+import com.muhammadamin.craft.ui.i18n.splashStatusText
+import com.muhammadamin.craft.ui.i18n.tr
 import com.muhammadamin.craft.viewmodel.AppScreen
 import com.muhammadamin.craft.viewmodel.CraftViewModel
 import java.text.SimpleDateFormat
@@ -71,7 +74,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SplashScreen(progress: Float, status: String) {
+fun SplashScreen(progress: Float, status: String, language: AppLanguage = AppLanguage.INDONESIA) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -109,7 +112,7 @@ fun SplashScreen(progress: Float, status: String) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = status,
+                    text = splashStatusText(language, status),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -163,7 +166,7 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
 
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(8.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 OutlinedTextField(
@@ -208,6 +211,7 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
 @Composable
 fun DashboardScreen(vm: CraftViewModel) {
     val state by vm.uiState.collectAsState()
+    val language = state.preferences.language
     val active = state.activeProject
     val fmt = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")) }
     val moneyFmt = remember { java.text.DecimalFormat("#,##0.00", java.text.DecimalFormatSymbols(Locale("id", "ID"))) }
@@ -238,7 +242,7 @@ fun DashboardScreen(vm: CraftViewModel) {
             },
             actions = {
                 IconButton(onClick = { vm.navigate(AppScreen.SETTINGS_PROFILE) }) {
-                    Icon(Icons.Outlined.Person, contentDescription = "Pengaturan dan profil")
+                    Icon(Icons.Outlined.Person, contentDescription = tr(language, "Pengaturan dan profil", "Settings and profile", "Tetapan dan profil"))
                 }
             }
         )
@@ -249,25 +253,25 @@ fun DashboardScreen(vm: CraftViewModel) {
         ) {
             if (active == null) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Belum ada proyek", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(tr(language, "Belum ada proyek", "No projects yet", "Belum ada projek"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Text("Mulai dengan proyek kosong dan isi data Anda sendiri, muat contoh perhitungan, atau impor proyek yang sudah pernah diekspor.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(12.dp))
-                        TactileButton(text = "Buat Proyek Baru", onClick = { vm.navigate(AppScreen.NEW_PROJECT) },
+                        TactileButton(text = tr(language, "Buat Proyek Baru", "Create New Project", "Cipta Projek Baharu"), onClick = { vm.navigate(AppScreen.NEW_PROJECT) },
                             modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(onClick = { vm.createExampleCalculationProject() },
-                            shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("Muat Contoh Perhitungan")
+                            shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Text(tr(language, "Muat Contoh Perhitungan", "Load Example Calculation", "Muatkan Contoh Pengiraan"))
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
-                            shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
-                        ) { Text("Impor Proyek / Backup") }
+                            shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
+                        ) { Text(tr(language, "Impor Proyek / Backup", "Import Project / Backup", "Import Projek / Sandaran")) }
                     }
                 }
             } else {
@@ -282,16 +286,16 @@ fun DashboardScreen(vm: CraftViewModel) {
                     active.costMatrix.size == active.departments.size &&
                     active.departments.sumOf { it.areaCells } <= active.rows * active.cols
                 val steps = listOf(
-                    "Data" to dataReady,
-                    "Layout" to validation.isValid,
-                    "Optimasi" to (result != null),
-                    "Laporan" to (lastReport != null)
+                    tr(language, "Data", "Data", "Data") to dataReady,
+                    tr(language, "Layout", "Layout", "Susun Atur") to validation.isValid,
+                    tr(language, "Optimasi", "Optimise", "Pengoptimuman") to (result != null),
+                    tr(language, "Laporan", "Report", "Laporan") to (lastReport != null)
                 )
 
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("LANJUTKAN PROYEK", style = MaterialTheme.typography.labelSmall,
+                        Text(tr(language, "LANJUTKAN PROYEK", "CONTINUE PROJECT", "TERUSKAN PROJEK"), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Text(active.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -325,7 +329,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                             Spacer(Modifier.height(8.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column {
-                                    Text("Biaya awal", style = MaterialTheme.typography.labelSmall)
+                                    Text(tr(language, "Biaya awal", "Initial cost", "Kos awal"), style = MaterialTheme.typography.labelSmall)
                                     Text(initialCost?.let { moneyFmt.format(it) } ?: "-",
                                         fontWeight = FontWeight.Bold)
                                 }
@@ -360,9 +364,9 @@ fun DashboardScreen(vm: CraftViewModel) {
                 }
 
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Langkah Kerja", fontWeight = FontWeight.Bold)
+                        Text(tr(language, "Langkah Kerja", "Workflow", "Aliran Kerja"), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(10.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             steps.forEachIndexed { index, (label, done) ->
@@ -372,7 +376,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                                         .border(1.dp,
                                             if (isCurrent) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.outline,
-                                            RoundedCornerShape(12.dp))
+                                            RoundedCornerShape(8.dp))
                                         .padding(vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
@@ -389,34 +393,34 @@ fun DashboardScreen(vm: CraftViewModel) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { vm.navigate(AppScreen.NEW_PROJECT) },
-                    shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                     Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp)); Text("Proyek Baru")
+                    Spacer(Modifier.width(6.dp)); Text(tr(language, "Proyek Baru", "New Project", "Projek Baharu"))
                 }
                 OutlinedButton(onClick = { vm.createExampleCalculationProject() },
-                    shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
-                    Text("Contoh Perhitungan")
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
+                    Text(tr(language, "Contoh Perhitungan", "Example Calculation", "Contoh Pengiraan"))
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { vm.navigate(AppScreen.PROJECT_MANAGER) },
-                    shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                     Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp)); Text("Semua Proyek")
+                    Spacer(Modifier.width(6.dp)); Text(tr(language, "Semua Proyek", "All Projects", "Semua Projek"))
                 }
                 OutlinedButton(
                     onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
-                    shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)
-                ) { Text("Impor Proyek") }
+                    shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)
+                ) { Text(tr(language, "Impor Proyek", "Import Project", "Import Projek")) }
             }
 
             val recent = state.projects.sortedByDescending { it.updatedAt }.take(3)
             if (recent.isNotEmpty()) {
-                Text("Proyek Terakhir", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(tr(language, "Proyek Terakhir", "Recent Projects", "Projek Terkini"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 recent.forEach { proj ->
                     val projValidation = CraftEngine.validateOptimizationProject(proj)
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()
+                        shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
                             .clickable {
                                 if (proj.id != active?.id) vm.selectProject(proj)
                                 vm.navigate(AppScreen.DASHBOARD)
@@ -459,7 +463,7 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Semua Proyek", fontWeight = FontWeight.Bold) },
+            title = { Text(tr(state.preferences.language, "Semua Proyek", "All Projects", "Semua Projek"), fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = { vm.navigate(AppScreen.DASHBOARD) }) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Kembali")
@@ -483,14 +487,14 @@ fun ProjectManagerScreen(vm: CraftViewModel) {
                 val isSelected = proj.id == state.activeProject?.id
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
                             if (isSelected) Modifier.border(
                                 1.5.dp,
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(14.dp)
+                                RoundedCornerShape(8.dp)
                             ) else Modifier
                         )
                 ) {
@@ -611,7 +615,7 @@ fun NewProjectScreen(vm: CraftViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Proyek Baru", fontWeight = FontWeight.Bold) },
+            title = { Text(tr(state.preferences.language, "Proyek Baru", "New Project", "Projek Baharu"), fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = { vm.navigate(AppScreen.DASHBOARD) }) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Kembali")
@@ -627,7 +631,7 @@ fun NewProjectScreen(vm: CraftViewModel) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
