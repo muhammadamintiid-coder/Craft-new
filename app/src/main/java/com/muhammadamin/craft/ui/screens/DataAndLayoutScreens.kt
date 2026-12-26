@@ -821,6 +821,10 @@ private fun parseMatrixPaste(rawText: String, n: Int): List<List<Double>>? {
     }
     return result
 }
+/** A layout cell changes only on a clear one-finger tap: no drag, no pinch. */
+internal fun isLayoutTap(moved: Boolean, pinching: Boolean, durationMillis: Long): Boolean =
+    !moved && !pinching && durationMillis in 0..1000
+
 @Composable
 private fun MatrixHeaderCell(label: String) {
     Box(
@@ -1091,6 +1095,7 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                                         var pinching = false
                                         var lastPinchDist = 0f
                                         var upPos = downPos
+                                        var upTime = downTime
                                         while (true) {
                                             val event = awaitPointerEvent()
                                             val pressed = event.changes.filter { it.pressed }
@@ -1108,14 +1113,18 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                                             } else if (pressed.size == 1) {
                                                 val change = pressed[0]
                                                 upPos = change.position
-                                                if (hypot(change.position.x - downPos.x, change.position.y - downPos.y) > viewConfiguration.touchSlop) {
+                                                if (hypot(change.position.x - downPos.x, change.position.y - downPos.y) > viewConfiguration.touchSlop * 1.5f) {
                                                     moved = true // drag: do not paint, let scroll handle it
                                                 }
                                             }
+                                            event.changes.firstOrNull { it.changedToUp() }?.let {
+                                                upPos = it.position; upTime = it.uptimeMillis
+                                            }
                                             if (event.changes.all { it.changedToUp() || !it.pressed }) break
                                         }
-                                        val isTap = !moved && !pinching &&
-                                            (System.currentTimeMillis() - downTime) < 600
+                                        // downTime/upTime are monotonic uptimeMillis;
+                                        // never compare with System.currentTimeMillis().
+                                        val isTap = isLayoutTap(moved, pinching, upTime - downTime)
                                         if (isTap) {
                                             val cell = cellAt(upPos.x, upPos.y)
                                             if (cell != null) {

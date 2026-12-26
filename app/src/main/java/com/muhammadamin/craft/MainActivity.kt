@@ -92,8 +92,8 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen == AppScreen.DASHBOARD,
                         onClick = { vm.navigate(AppScreen.DASHBOARD) },
-                        icon = { Icon(Icons.Outlined.Home, contentDescription = tr(language, "Beranda", "Home", "Laman Utama")) },
-                        label = { Text(tr(language, "Beranda", "Home", "Laman Utama"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        icon = { Icon(Icons.Outlined.Home, contentDescription = tr(language, "Beranda", "Home", "Utama")) },
+                        label = { Text(tr(language, "Beranda", "Home", "Utama"), fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
@@ -104,14 +104,14 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         ),
                         onClick = { vm.navigate(AppScreen.DEPARTMENT_DATA) },
                         icon = { Icon(Icons.Outlined.TableChart, contentDescription = tr(language, "Data", "Data", "Data")) },
-                        label = { Text(tr(language, "Data", "Data", "Data"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        label = { Text(tr(language, "Data", "Data", "Data"), fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen == AppScreen.LAYOUT_DESIGNER,
                         onClick = { vm.navigate(AppScreen.LAYOUT_DESIGNER) },
                         icon = { Icon(Icons.Outlined.GridView, contentDescription = tr(language, "Layout", "Layout", "Susun Atur")) },
-                        label = { Text(tr(language, "Layout", "Layout", "Susun Atur"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        label = { Text(tr(language, "Layout", "Layout", "Susun Atur"), fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
@@ -121,15 +121,15 @@ fun CraftAppRoot(vm: CraftViewModel) {
                             AppScreen.RESULTS_ANALYSIS
                         ),
                         onClick = { vm.navigate(AppScreen.OPTIMIZATION_SETUP) },
-                        icon = { Icon(Icons.Outlined.Analytics, contentDescription = tr(language, "Optimasi", "Optimise", "Pengoptimuman")) },
-                        label = { Text(tr(language, "Optimasi", "Optimise", "Pengoptimuman"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        icon = { Icon(Icons.Outlined.Analytics, contentDescription = tr(language, "Optimasi", "Optimise", "Optimum")) },
+                        label = { Text(tr(language, "Optimasi", "Optimise", "Optimum"), fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen == AppScreen.REPORT_CENTER,
                         onClick = { vm.navigate(AppScreen.REPORT_CENTER) },
                         icon = { Icon(Icons.Outlined.Description, contentDescription = tr(language, "Laporan", "Report", "Laporan")) },
-                        label = { Text(tr(language, "Laporan", "Report", "Laporan"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        label = { Text(tr(language, "Laporan", "Report", "Laporan"), fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                 }
             }
