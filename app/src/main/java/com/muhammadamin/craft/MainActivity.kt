@@ -16,6 +16,8 @@ import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -85,14 +87,16 @@ fun CraftAppRoot(vm: CraftViewModel) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(containerColor = Color.White) {
                     NavigationBarItem(
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen == AppScreen.DASHBOARD,
                         onClick = { vm.navigate(AppScreen.DASHBOARD) },
                         icon = { Icon(Icons.Outlined.Home, contentDescription = tr(language, "Beranda", "Home", "Laman Utama")) },
                         label = { Text(tr(language, "Beranda", "Home", "Laman Utama"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen in setOf(
                             AppScreen.DEPARTMENT_DATA,
                             AppScreen.FLOW_MATRIX,
@@ -103,12 +107,14 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         label = { Text(tr(language, "Data", "Data", "Data"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen == AppScreen.LAYOUT_DESIGNER,
                         onClick = { vm.navigate(AppScreen.LAYOUT_DESIGNER) },
                         icon = { Icon(Icons.Outlined.GridView, contentDescription = tr(language, "Layout", "Layout", "Susun Atur")) },
                         label = { Text(tr(language, "Layout", "Layout", "Susun Atur"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen in setOf(
                             AppScreen.OPTIMIZATION_SETUP,
                             AppScreen.SIMULATION_ENGINE,
@@ -119,6 +125,7 @@ fun CraftAppRoot(vm: CraftViewModel) {
                         label = { Text(tr(language, "Optimasi", "Optimise", "Pengoptimuman"), fontSize = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     )
                     NavigationBarItem(
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                         selected = state.currentScreen == AppScreen.REPORT_CENTER,
                         onClick = { vm.navigate(AppScreen.REPORT_CENTER) },
                         icon = { Icon(Icons.Outlined.Description, contentDescription = tr(language, "Laporan", "Report", "Laporan")) },

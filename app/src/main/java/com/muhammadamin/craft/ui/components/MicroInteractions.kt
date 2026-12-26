@@ -10,7 +10,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -134,4 +142,45 @@ fun AnimatedCraftLogo(modifier: Modifier = Modifier) {
             cornerRadius = r
         )
     }
+}
+
+
+/** Logo lama empat blok, versi statis kecil untuk header (sesuai Figma). */
+@Composable
+fun CraftLogoMark(modifier: Modifier = Modifier, sizeDp: Int = 34) {
+    Canvas(modifier = modifier.size(sizeDp.dp)) {
+        val gap = size.minDimension * 0.07f
+        val hw = (size.width - gap) / 2f; val hh = (size.height - gap) / 2f
+        val r = CornerRadius(size.minDimension * 0.11f, size.minDimension * 0.11f)
+        drawRoundRect(Color(0xFF2563EB), Offset(0f, 0f), Size(hw, hh), r)
+        drawRoundRect(Color(0xFF14B8A6), Offset(hw + gap, 0f), Size(hw, hh), r)
+        drawRoundRect(Color(0xFFEA580C), Offset(0f, hh + gap), Size(hw, hh), r)
+        drawRoundRect(Color(0xFF38BDF8), Offset(hw + gap, hh + gap), Size(hw, hh), r)
+    }
+}
+
+/** Header putih Figma: logo kecil + judul/subjudul + garis bawah tipis. */
+@Composable
+fun CraftHeader(title: String, subtitle: String, actions: @Composable () -> Unit = {}) {
+    Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CraftLogoMark()
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            }
+            actions()
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
+    }
+}
+
+@Composable
+fun SectionLabel(text: String) {
+    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
 }

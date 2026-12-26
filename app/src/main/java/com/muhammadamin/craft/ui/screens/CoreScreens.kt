@@ -60,6 +60,8 @@ import com.muhammadamin.craft.engine.CraftEngine
 import com.muhammadamin.craft.model.CraftProject
 import com.muhammadamin.craft.model.NewProjectFactory
 import com.muhammadamin.craft.ui.components.AnimatedCraftLogo
+import com.muhammadamin.craft.ui.components.CraftHeader
+import com.muhammadamin.craft.ui.components.SectionLabel
 import com.muhammadamin.craft.ui.components.TactileButton
 import com.muhammadamin.craft.ui.i18n.AppLanguage
 import com.muhammadamin.craft.ui.i18n.splashStatusText
@@ -233,20 +235,11 @@ fun DashboardScreen(vm: CraftViewModel) {
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopAppBar(
-            title = {
-                Column {
-                    Text("CRAFT", fontWeight = FontWeight.Bold)
-                    Text("Computerized Relative Allocation of Facilities Technique", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                }
-            },
-            actions = {
-                IconButton(onClick = { vm.navigate(AppScreen.SETTINGS_PROFILE) }) {
-                    Icon(Icons.Outlined.Person, contentDescription = tr(language, "Pengaturan dan profil", "Settings and profile", "Tetapan dan profil"))
-                }
+        CraftHeader("CRAFT", "Computerized Relative Allocation of Facilities Technique") {
+            IconButton(onClick = { vm.navigate(AppScreen.SETTINGS_PROFILE) }) {
+                Icon(Icons.Outlined.Person, contentDescription = tr(language, "Pengaturan dan profil", "Settings and profile", "Tetapan dan profil"))
             }
-        )
+        }
 
         Column(
             modifier = Modifier.padding(16.dp),
@@ -296,8 +289,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(tr(language, "LANJUTKAN PROYEK", "CONTINUE PROJECT", "TERUSKAN PROJEK"), style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        SectionLabel(tr(language, "Proyek Aktif", "Active Project", "Projek Aktif"))
                         Spacer(Modifier.height(4.dp))
                         Text(active.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         if (active.description.isNotBlank()) {
@@ -367,7 +359,7 @@ fun DashboardScreen(vm: CraftViewModel) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(tr(language, "Langkah Kerja", "Workflow", "Aliran Kerja"), fontWeight = FontWeight.Bold)
+                        SectionLabel(tr(language, "Alur Kerja", "Workflow", "Aliran Kerja"))
                         Spacer(Modifier.height(10.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             steps.forEachIndexed { index, (label, done) ->
@@ -417,7 +409,7 @@ fun DashboardScreen(vm: CraftViewModel) {
 
             val recent = state.projects.sortedByDescending { it.updatedAt }.take(3)
             if (recent.isNotEmpty()) {
-                Text(tr(language, "Proyek Terakhir", "Recent Projects", "Projek Terkini"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                SectionLabel(tr(language, "Proyek Terakhir", "Recent Projects", "Projek Terkini"))
                 recent.forEach { proj ->
                     val projValidation = CraftEngine.validateOptimizationProject(proj)
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

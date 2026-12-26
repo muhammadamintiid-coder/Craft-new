@@ -6,8 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +42,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -61,7 +61,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import kotlin.math.hypot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +72,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.muhammadamin.craft.engine.CraftEngine
+import com.muhammadamin.craft.ui.components.CraftHeader
+import com.muhammadamin.craft.ui.components.SectionLabel
 import com.muhammadamin.craft.ui.components.TactileButton
 import com.muhammadamin.craft.ui.i18n.AppLanguage
 import com.muhammadamin.craft.ui.i18n.t
@@ -866,14 +871,10 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Column {
-                    Text(tr(state.preferences.language, "Desain Layout Awal", "Initial Layout Design", "Reka Bentuk Susun Atur Awal"), fontWeight = FontWeight.Bold)
-                    Text("Grid ${proj.rows}×${proj.cols} • sel ${proj.cellWidth}×${proj.cellHeight} ${proj.distanceUnit}", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-            actions = {
+        CraftHeader(
+            tr(state.preferences.language, "Layout", "Layout", "Susun Atur"),
+            "${proj.name} • Grid ${proj.rows}×${proj.cols}"
+        ) {
                 IconButton(
                     enabled = undoStack.isNotEmpty(),
                     onClick = {
@@ -901,8 +902,7 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                 IconButton(onClick = { showClearConfirm = true }) {
                     Icon(Icons.Outlined.Refresh, contentDescription = t("Kosongkan departemen"))
                 }
-            }
-        )
+        }
 
         Column(
             modifier = Modifier
@@ -910,6 +910,25 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(
+                    tr(state.preferences.language, "Data", "Data", "Data") to AppScreen.DEPARTMENT_DATA,
+                    tr(state.preferences.language, "Layout", "Layout", "Susun Atur") to AppScreen.LAYOUT_DESIGNER,
+                    tr(state.preferences.language, "Matriks", "Matrix", "Matriks") to AppScreen.FLOW_MATRIX
+                ).forEach { (label, screen) ->
+                    val selected = screen == AppScreen.LAYOUT_DESIGNER
+                    OutlinedButton(
+                        onClick = { if (!selected) vm.navigate(screen) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface,
+                            contentColor = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) { Text(label, maxLines = 1) }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(8.dp)
@@ -932,7 +951,7 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                         )
                         Spacer(Modifier.height(14.dp))
                     }
-                    Text(t("Pilih mode cat, lalu ketuk atau seret pada grid:"), fontWeight = FontWeight.Bold)
+                    Text(tr(state.preferences.language, "Pilih departemen, lalu ketuk sel untuk mengubahnya. Cubit dua jari untuk zoom; menyeret tidak mengubah sel.", "Select a department, then tap a cell to change it. Pinch with two fingers to zoom; dragging does not change cells.", "Pilih jabatan, kemudian ketik sel untuk mengubahnya. Cubit dua jari untuk zum; menyeret tidak mengubah sel."), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -995,9 +1014,9 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = !rectangleMode, onClick = { rectangleMode = false },
-                            label = { Text(t("Cat Seret")) })
+                            label = { Text(tr(state.preferences.language, "Ketuk Sel", "Tap Cell", "Ketik Sel")) })
                         FilterChip(selected = rectangleMode, onClick = { rectangleMode = true },
-                            label = { Text(t("Isi Persegi Panjang")) })
+                            label = { Text(tr(state.preferences.language, "Persegi (2 ketuk)", "Rectangle (2 taps)", "Segi Empat (2 ketik)")) })
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -1032,7 +1051,6 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                     Spacer(Modifier.height(14.dp))
 
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                        var gestureBase by remember(proj.id) { mutableStateOf<List<List<Int>>?>(null) }
                         var rectangleStart by remember(proj.id) { mutableStateOf<Pair<Int, Int>?>(null) }
                         fun cellAt(offsetX: Float, offsetY: Float): Pair<Int, Int>? {
                             val cellPx = with(density) { cellDp.dp.toPx() }
@@ -1060,62 +1078,68 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                                 }
                             }
                         }
-                        fun commitGesture() {
-                            val base = gestureBase
-                            if (base != null && draftGrid != base) {
-                                undoStack = (undoStack + listOf(base)).takeLast(50)
-                                redoStack = emptyList()
-                                vm.replaceGrid(draftGrid)
-                            }
-                            gestureBase = null
-                            rectangleStart = null
-                        }
                         Column(
-                            modifier = Modifier
-                                .pointerInput(proj.id, selectedDeptOneBased, cellDp, rectangleMode) {
-                                    detectTapGestures { offset ->
-                                        val cell = cellAt(offset.x, offset.y) ?: return@detectTapGestures
-                                        val base = draftGrid
-                                        val next = painted(base, cell.first, cell.second)
-                                        if (next != base) {
-                                            draftGrid = next
-                                            undoStack = (undoStack + listOf(base)).takeLast(50)
-                                            redoStack = emptyList()
-                                            vm.replaceGrid(next)
+                            modifier = Modifier.pointerInput(proj.id, selectedDeptOneBased, rectangleMode) {
+                                // Tap-only painting: one-finger drag never paints,
+                                // two-finger pinch only zooms (cellDp).
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val down = awaitFirstDown(requireUnconsumed = false)
+                                        val downPos = down.position
+                                        val downTime = down.uptimeMillis
+                                        var moved = false
+                                        var pinching = false
+                                        var lastPinchDist = 0f
+                                        var upPos = downPos
+                                        while (true) {
+                                            val event = awaitPointerEvent()
+                                            val pressed = event.changes.filter { it.pressed }
+                                            if (pressed.size >= 2) {
+                                                pinching = true; moved = true
+                                                val d = hypot(
+                                                    pressed[0].position.x - pressed[1].position.x,
+                                                    pressed[0].position.y - pressed[1].position.y
+                                                )
+                                                if (lastPinchDist > 0f && d > 0f) {
+                                                    cellDp = (cellDp * (d / lastPinchDist)).coerceIn(18f, 64f)
+                                                }
+                                                lastPinchDist = d
+                                                event.changes.forEach { it.consume() }
+                                            } else if (pressed.size == 1) {
+                                                val change = pressed[0]
+                                                upPos = change.position
+                                                if (hypot(change.position.x - downPos.x, change.position.y - downPos.y) > viewConfiguration.touchSlop) {
+                                                    moved = true // drag: do not paint, let scroll handle it
+                                                }
+                                            }
+                                            if (event.changes.all { it.changedToUp() || !it.pressed }) break
+                                        }
+                                        val isTap = !moved && !pinching &&
+                                            (System.currentTimeMillis() - downTime) < 600
+                                        if (isTap) {
+                                            val cell = cellAt(upPos.x, upPos.y)
+                                            if (cell != null) {
+                                                val base = draftGrid
+                                                val next = if (rectangleMode) {
+                                                    val startCell = rectangleStart
+                                                    if (startCell == null) {
+                                                        rectangleStart = cell; null
+                                                    } else {
+                                                        rectangleStart = null
+                                                        rectanglePainted(base, startCell, cell)
+                                                    }
+                                                } else painted(base, cell.first, cell.second)
+                                                if (next != null && next != base) {
+                                                    draftGrid = next
+                                                    undoStack = (undoStack + listOf(base)).takeLast(50)
+                                                    redoStack = emptyList()
+                                                    vm.replaceGrid(next)
+                                                }
+                                            }
                                         }
                                     }
                                 }
-                                .pointerInput(proj.id, selectedDeptOneBased, cellDp, rectangleMode) {
-                                    detectDragGestures(
-                                        onDragStart = { offset ->
-                                            val cell = cellAt(offset.x, offset.y)
-                                            if (cell != null) {
-                                                gestureBase = draftGrid
-                                                rectangleStart = cell
-                                                draftGrid = painted(draftGrid, cell.first, cell.second)
-                                            }
-                                        },
-                                        onDrag = { change, _ ->
-                                            change.consume()
-                                            val cell = cellAt(change.position.x, change.position.y)
-                                            val base = gestureBase
-                                            val startCell = rectangleStart
-                                            if (cell != null && base != null) {
-                                                draftGrid = if (rectangleMode && startCell != null) {
-                                                    rectanglePainted(base, startCell, cell)
-                                                } else {
-                                                    painted(draftGrid, cell.first, cell.second)
-                                                }
-                                            }
-                                        },
-                                        onDragEnd = { commitGesture() },
-                                        onDragCancel = {
-                                            gestureBase?.let { draftGrid = it }
-                                            gestureBase = null
-                                            rectangleStart = null
-                                        }
-                                    )
-                                }
+                            }
                         ) {
                             for (r in 0 until proj.rows) {
                                 Row {
