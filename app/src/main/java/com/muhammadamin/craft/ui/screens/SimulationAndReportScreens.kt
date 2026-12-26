@@ -2116,7 +2116,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Laporkan Bug & Masukan", fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Mengalami kendala? atau ingin memberi masukan? segera kirim email ke developer untuk perbaikan aplikasi yang lebih baik!.",
+                        text = "Mengalami kendala? atau punya masukan? segera lapor ke kami untuk perbaikan aplikasi yang lebih baik! ",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2153,7 +2153,7 @@ fun SettingsProfileScreen(vm: CraftViewModel) {
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "Dikembangkan oleh Muhammad Amin",
+                        text = "Developed by Muhammad Amin",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary

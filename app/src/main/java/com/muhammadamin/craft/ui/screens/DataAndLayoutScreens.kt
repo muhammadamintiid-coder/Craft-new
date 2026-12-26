@@ -970,8 +970,8 @@ fun LayoutDesignerScreen(vm: CraftViewModel) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Legenda: kode berwarna = departemen, · = dummy/ruang kosong, " +
-                            "× = terblokir, tanda tetap = departemen tidak berpindah.",
+                        text = "Notasi Grid: Huruf = Departemen | · = Dummy (0) | " +
+                            " × = Terblokir (-1) | ♦ = Tetap | ! = Error",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

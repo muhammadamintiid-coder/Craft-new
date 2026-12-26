@@ -95,7 +95,7 @@ fun SplashScreen(progress: Float, status: String) {
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Sistem Optimasi Tata Letak Fasilitas",
+                    text = "Computerized Relative Allocation of Facilities Technique",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -116,7 +116,7 @@ fun SplashScreen(progress: Float, status: String) {
             }
 
             Text(
-                text = "Dikembangkan oleh Muhammad Amin",
+                text = "Licensed by Muhammad Amin",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -170,7 +170,7 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
                     value = fullName,
                     onValueChange = { fullName = it },
                     label = { Text("Nama Lengkap *") },
-                    placeholder = { Text("Nama lengkap Anda") },
+                    placeholder = { Text("Contoh: Muhammad Amin") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -179,7 +179,7 @@ fun SetupScreen(onSave: (String, String, String) -> Unit) {
                     value = institution,
                     onValueChange = { institution = it },
                     label = { Text("Institusi / Universitas *") },
-                    placeholder = { Text("Nama institusi Anda") },
+                    placeholder = { Text("Contoh: Institut Teknologi dan Bisnis Riau Pesisir") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -232,7 +232,7 @@ fun DashboardScreen(vm: CraftViewModel) {
             title = {
                 Column {
                     Text("CRAFT", fontWeight = FontWeight.Bold)
-                    Text("Perancangan tata letak fasilitas", style = MaterialTheme.typography.labelSmall,
+                    Text("Computerized Relative Allocation of Facilities Technique", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
             },
